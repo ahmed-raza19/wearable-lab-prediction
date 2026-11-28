@@ -1,0 +1,71 @@
+# Predicting Clinical Laboratory Measurements from Wearable Vital Signs
+
+Semester project for **AI3002 Machine Learning**: a Python reproduction and extension of
+
+> J. Dunn, L. Kidziński, R. Runge, *et al.* **Wearable sensors enable personalized predictions of clinical laboratory measurements.** *Nature Medicine* 27, 1105–1112 (2021). doi:[10.1038/s41591-021-01339-0](https://doi.org/10.1038/s41591-021-01339-0)
+
+| | |
+|---|---|
+| **Group** | 74 |
+| **Members** | Ahmed Raza (24i-0026), Abdul Sammad (24i-0095) |
+| **Instructor** | Ahmad Raza |
+| **Language** | Python 3.12 (scikit-learn, statsmodels, pandas) |
+
+## Project phases
+
+| Phase | Goal | Status | Where |
+|---|---|---|---|
+| **Phase 1** | Re-implement the paper's method and compare our results with the published ones | Complete (report dated 19 Nov 2026) | [`phase1/`](phase1/) · report in [Releases](../../releases/tag/v1.0-phase1) |
+| **Phase 2** | Propose, implement and evaluate an extension; write a 6-page conference-style paper | In progress | [`phase2/`](phase2/) |
+
+## Repository structure
+
+```
+.
+├── phase1/                     Phase 1: base-paper implementation
+│   ├── README.md               setup, data download and exact commands to reproduce every result
+│   ├── requirements.txt        pinned Python dependencies
+│   ├── run_all.ps1 / .sh       full pipeline: download -> preprocess -> experiments -> report assets
+│   ├── src/                    source code (data download, 153 features, models, evaluation, experiments E0-E5)
+│   ├── results/                every table (CSV) and figure (PNG) reported, plus run logs
+│   ├── paper_reported/         the paper's published source data, used for comparison
+│   └── report/                 LaTeX source of the Phase 1 report
+├── phase2/                     Phase 2 material (prior work on the dataset so far)
+├── LICENSE                     MIT (code); third-party data keeps its own terms
+└── README.md                   this file
+```
+
+## Phase 1 in brief
+
+The paper's clinical lab results are private, so we ran the watch-only analysis (E1) on the authors' **public watch data** and the lab-prediction pipeline (E2–E5) on **BIG IDEAs**, a public wearable and glucose dataset from the same research group (approved by the instructor). Numbers marked *paper* are the authors'; all others come from our code.
+
+| Experiment | Our result | Paper | Verdict |
+|---|---|---|---|
+| E1 resting heart rate: daily rhythm, resting definitions, longer monitoring | all three effects present on the paper's own data | same effects | reproduced |
+| E1 watch vs. clinic heart-rate variance | pooled variance 105 vs. clinic 93 | 53 vs. 93 | not reproduced (pooled) |
+| E2 glucose and HbA1c from wearables, unseen people | R = 0 for all 9 models | R = 0.24 / 0.26, not significant | consistent |
+| E2 random forest vs. Lasso; wearables vs. clinic vitals | no significant difference | RF and wearables better | not reproduced |
+| E3 length of the monitoring window | no consistent effect | shorter is better | not reproduced |
+| E4 personalised vs. population models | personal mean R = 0.82 vs. 0–0.29 | +43 % variance explained | reproduced |
+| E5 penalised CCA on a lab group | R = 0.23, not significant | Metabolic group R = 0.20 | partly |
+
+Full details, figures and the claim-by-claim comparison are in the Phase 1 report (attached to the [v1.0-phase1 release](../../releases/tag/v1.0-phase1)).
+
+## Quick start
+
+```bash
+cd phase1
+python -m pip install -r requirements.txt
+./run_all.sh            # or run_all.ps1 on Windows
+```
+
+The data (about 25 GB of downloads, reduced to about 150 MB on disk) is **not** stored in this repository; the scripts download it from the public sources. See [`phase1/README.md`](phase1/README.md) for step-by-step commands, runtimes and settings.
+
+## Data sources
+
+- **Stanford wearables release** (watch data cited by the paper): <http://ipop-data.stanford.edu/wearable_data/>
+- **BIG IDEAs Lab Glycemic Variability and Wearable Device Data**, PhysioNet, ODC-By 1.0: <https://physionet.org/content/big-ideas-glycemic-wearable/>
+
+## License
+
+Code and documentation: [MIT](LICENSE). Datasets and the paper's source data remain under their original terms.
