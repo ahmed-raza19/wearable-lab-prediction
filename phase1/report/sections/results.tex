@@ -1,256 +1,129 @@
 % Results section -- every number below comes from results/tables/*.csv (see src/make_report_assets.py)
 
-\subsection{E1: resting heart rate and temperature from the watch (paper Fig.~1)}
+\subsection{E1: resting heart rate from the watch (same data as the paper, Fig.~1)}
 \label{sec:res-e1}
-\paragraph{Cohort.} The 48 public Basis files belong to 43 participants. They contain 4.69 million minutes with a
-heart-rate value, about 118 days of data per participant (\cref{tab:e1cohort}). That is fewer than the paper's
-343 days of wear: the release predates the paper's 2016 data. Overall heart rate and skin temperature are close
-to the paper's: mean 71.6 vs.\ 75.7\,bpm, median 71 vs.\ 73\,bpm, and skin temperature 89.6 vs.\ 88.4\,\textdegree F.
+The public files hold 4.69 million minutes with a heart-rate value from 43 people. Overall heart rate and skin
+temperature are close to the paper's (mean heart rate 71.6 vs.\ 75.7\,bpm; skin temperature 89.6 vs.\
+88.4\,\textdegree F). For the visit-level analysis we placed a pseudo-visit every 30 days (clinic dates are private).
 
-\paragraph{Step proxy.} The proxy uses accelerometer threshold 3000, with 0.82 steps per active second. It
-matches the paper's 4.05 steps/min by construction. Like the real step counts, it is 0 in most minutes (median
-0).
-
-\paragraph{Circadian pattern (\cref{fig:e1circ}).} Resting HR follows a clear daily rhythm.
 \begin{itemize}
-\item With the paper's main definition (no steps in 10 minutes), wRHR is lowest at about 05:00 (64.7\,bpm). It
-rises after 06:00 and peaks in the evening (72.1\,bpm at 20:00).
-\item Allowing up to 50 steps in the window raises daytime wRHR by 5.2\,bpm on average (09:00--21:00). This is
-the paper's observation that looser or shorter resting definitions give higher wRHR because of residual
-activity. The same holds in \cref{tab:e1visits}: 5-minute windows give medians of 66.1--67.6\,bpm, vs.\
-64.6--65.5\,bpm for 10-minute windows.
-\item Resting skin temperature has the opposite rhythm: highest around midnight (about 92\,\textdegree F),
-lowest at 09:00--10:00 (about 88.5\,\textdegree F). This matches the circadian variation in the paper's Ext.\ Data
-Fig.~1a.
-\item The ``no steps for 60 minutes'' curve is noisy because during the day few minutes satisfy it.
+\item \textbf{Daily rhythm (\cref{fig:e1circ}).} Resting heart rate is lowest around 05:00 (64.7\,bpm) and highest in
+the evening (72.1\,bpm at 20:00). Skin temperature has the opposite rhythm. Allowing up to 50 steps in the
+``resting'' window raises daytime wRHR by 5.2\,bpm, the paper's point that looser definitions pick up activity.
+\item \textbf{Level.} Our 07:00--09:00 wRHR medians are 64.6--67.6\,bpm, about 5\,bpm below the paper's
+70.5--72\,bpm. Keeping only mornings when the person was active gives 64.0--67.3\,bpm, so sleep does not explain
+the gap.
+\item \textbf{Variance (\cref{fig:e1var}).} Pooled over people, our wRHR variance (105 on average) is as large as the
+paper's \emph{clinic} heart rate (about 93), not smaller like the paper's wRHR (about 53). The reason is the spread
+\emph{between} people (person means from 53 to 94\,bpm). Within one person, wRHR is very stable: SD 2.4--3.7\,bpm
+between visits (variance about 12 vs.\ 101 between people).
+\item \textbf{Longer monitoring.} The within-person SD falls as the window grows from 1 week to 1 month (3.5 $\to$ 3.1\,bpm
+for the 10-minute definition, 3.7 $\to$ 2.4 for the 5-minute one), as in the paper's Fig.~1e.
 \end{itemize}
-
-\paragraph{Visit-level comparison with the paper (\cref{tab:e1visits}, \cref{fig:e1var}).} With the 5- and 10-minute
-definitions (35 participants, 115--176 visits):
-\begin{itemize}
-\item \textbf{Levels.} Our 07:00--09:00 wRHR medians are 64.6--67.6\,bpm, about 5\,bpm below the paper's
-70.5--72\,bpm. Our wRTemp medians (90.7--92.3\,\textdegree F) are 1--3\,\textdegree F warmer than the paper's
-(89.1--89.5\,\textdegree F).
-\item \textbf{Pooled spread.} Our pooled SD of wRHR is 8.5--9.5\,bpm, against 6.4--7.2\,bpm in the paper. The mean
-variance over all nine definitions is 105.4 for us, 53.3 for the paper's wRHR and 93.3 for the paper's clinic HR.
-In pooled terms we therefore do \emph{not} reproduce the paper's headline that watch resting HR varies less than
-clinic HR; our pooled variance is about the same as the paper's cHR.
-\item \textbf{Within vs.\ between people.} The split explains why. Almost all of our variance is \emph{between}
-people: the SD of person means is 8.3--9.3\,bpm, and participants' mean wRHR ranges from 53 to 94\,bpm. A
-participant's own wRHR moves very little between visits: the within-person SD is 2.4--3.7\,bpm, a variance of
-about 12 vs.\ 101 between people. This supports the reasoning behind the paper's claim that many watch readings
-give a stable personal resting HR.
-\item \textbf{Longer monitoring.} Both the pooled and the within-person variability shrink as the window grows from
-7 to 30 days. For example, the within-person SD falls from 3.5 to 3.3 to 3.1\,bpm for the 10-minute definition and
-from 3.7 to 3.4 to 2.4\,bpm for the 5-minute one. This reproduces the paper's finding that longer monitoring lowers
-the variance of wRHR (Fig.~1e). The 60-minute definition is the exception (\cref{fig:e1var}b), but only 13--21
-participants ever sit still that long between 07:00 and 09:00, so it is unreliable here.
-\item \textbf{Sleep check.} Keeping only mornings with at least 10 active minutes between 07:00 and 09:00 barely
-changes the medians (64.0--67.3\,bpm) and lowers the mean variance to 88.7. Sleep therefore does not explain the
-lower levels.
-\end{itemize}
-
-\input{tables/e1_cohort}
-\input{tables/e1_visits}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{e1_circadian.png}
-\caption{E1 -- Median (across participants) resting heart rate and resting skin temperature by hour of day under
-four resting definitions, public Basis data (compare with paper Fig.~1d and Ext.\ Data Fig.~1a). The grey band marks
-07:00--09:00, the clinic-visit window.}
+\includegraphics[width=0.92\linewidth]{e1_circadian.png}
+\caption{E1 -- Median resting heart rate and skin temperature by hour of day under four resting definitions (public
+Basis data; compare with paper Fig.~1d). Grey band: 07:00--09:00, the clinic-visit window.}
 \label{fig:e1circ}
 \end{figure}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{e1_variance.png}
-\caption{E1 -- Variance of wRHR for three resting definitions (no steps for 60, 10 or 5 minutes) and three monitoring
-lengths. (a) Pooled across visits and people. Solid: ours (pseudo-visits, public data); dashed: paper (Fig.~1e source
-data); dotted: the paper's clinic heart-rate variance. (b) Our within-person variance, i.e.\ how much one
-participant's wRHR changes between visits.}
+\includegraphics[width=0.92\linewidth]{e1_variance.png}
+\caption{E1 -- Variance of wRHR for three resting definitions and three monitoring lengths. (a) Pooled across
+people. Solid: ours; dashed: paper (Fig.~1e source data); dotted: paper's clinic heart rate. (b) Our within-person
+variance.}
 \label{fig:e1var}
 \end{figure}
 
-\subsection{E2: predicting lab-like measurements from wearable features (paper Fig.~3)}
+\subsection{E2: predicting lab values from wearable features (substitute data, Fig.~3)}
 \label{sec:res-e2}
-\paragraph{Data.} We used all 16 BIG IDEAs participants with 24-hour feature windows. That gives 66 fasting-glucose
-visits, 92 visits with a full 24-hour CGM day (MEAN24, SD24) and 96 HbA1c visits (\cref{tab:bigideas}). Each model
-was run through LOPOCV and 200 bootstrap replicates. Results are in \cref{tab:e2,fig:e2,fig:e2scatter}.
-
-\paragraph{Main result: no reliable prediction for unseen people.}
+\Cref{tab:e2,fig:e2} give every model on the four targets (16 people, 200 bootstrap replicates).
 \begin{itemize}
-\item \textbf{Fasting glucose and HbA1c.} Every one of the nine models has point estimate $R=0$, i.e.\ it does no
-better on a held-out person than the training-set mean. Bootstrap means are 0.00--0.08 and every Bonferroni $P$
-is 1.
-\item \textbf{24-hour mean glucose.} Only the 153-feature random forest beats the mean: $R=0.355$ ($R^2\approx13\%$),
-bootstrap $0.254\pm0.189$. The 95\% interval [0, 0.63] includes 0 and 25\% of replicates have $R=0$, so after
-correction $P=1$. The scatter plot (\cref{fig:e2scatter}) shows a weak upward trend.
-\item \textbf{24-hour glucose SD.} Only the four-variable linear model (mean and SD of wRHR and wRTemp) has $R>0$:
-$0.299$, bootstrap $0.186\pm0.159$, $P=1$.
-\item \textbf{Lasso.} Both Lasso variants score $R=0$ everywhere. Their inner LOPOCV usually picks a $\lambda$ large
-enough to drop every feature: for HbA1c and glucose SD the $\lambda_{1se}$ Lasso selected no feature in any of the
-16 folds. For fasting glucose it selected a feature in at most 2 folds. Only for mean glucose did one feature
-(\texttt{lowAct\_gsr\_sd}) survive in half the folds (8 of 16).
-\end{itemize}
-In short, none of our 36 model--target pairs is significant. Two pairs have $R>0$ on the original data but not
-reliably across bootstrap replicates.
-
-\paragraph{Random forest vs.\ other models (\cref{tab:e2wilcoxon}).} Pooled over the four targets, the random forest
-has lower per-person error than each competitor in 32--39 of 64 participant--target pairs. No difference is
-significant ($P=0.11$--0.50). We therefore cannot confirm, or reject, the paper's finding that random forests beat
-the Lasso and that wearable models beat clinic-vital models. When every model is close to the mean, there is no
-gap to detect.
-
-\paragraph{Which features the forest uses (\cref{tab:e2features}, \cref{fig:e2imp}).}
-\begin{itemize}
-\item \textbf{Fasting glucose:} all of the top five random-forest features are skin-temperature statistics.
-\texttt{lowAct\_sk\_mean}, ranked first, is also in the paper's top five for glucose.
-\item \textbf{HbA1c:} heart-rate variability during low-activity daytime (\texttt{day\_lowAct\_hr\_sd}) and night-time skin
-temperature lead. None is in the paper's top five, although the paper's list also contains skin temperature
-(\texttt{sk\_mean}, \texttt{sk\_sd}).
-\item \textbf{Mean glucose:} EDA variability dominates (\texttt{lowAct\_gsr\_sd}, \texttt{night\_lowAct\_gsr\_sd},
-\texttt{gsr\_sd}). The paper also found EDA features to be its strongest predictors, though for blood-count labs.
-\end{itemize}
-The importances describe what the forest splits on. With $R\approx0$ they should not be read as physiology.
-
-\paragraph{Pipeline controls (\cref{tab:e2controls}).} To make sure the zeros are not a bug, we ran the same code on
-targets whose answer is known.
-\begin{itemize}
-\item \textbf{Positive controls.} The participant's own mean heart rate is predicted well ($R=0.73$ random forest,
-0.79 Lasso), so the features, LOPOCV and $R$ statistic work. The 5-minute snapshot HR before the visit is
-predicted weakly ($R=0.29$ random forest).
-\item \textbf{Negative control.} Shuffled HbA1c gives $R=0$, as it should. Its Pearson correlation is strongly
-\emph{negative} ($-0.58$, $-0.96$). This is a known artefact of leave-one-out designs: leaving a person with a
-high value out lowers the training mean, so the prediction moves the opposite way. It is why the paper uses the
-RSS-based $R$ of \cref{eq:R} and not a correlation. The same artefact explains the negative Pearson values in
-\texttt{e2\_results.csv}; for example the $\lambda_{1se}$ Lasso for HbA1c ($r=-0.97$) is simply the training mean.
+\item \textbf{Fasting glucose and HbA1c: no model beats the mean.} All nine models have $R=0$ for a held-out person
+(bootstrap means 0.00--0.08, $P=1$).
+\item \textbf{Mean and SD of 24-hour glucose: weak and unstable.} Only the random forest beats the mean for mean
+glucose ($R=0.35$; bootstrap 0.25, interval [0, 0.63]), and only the four-variable linear model for glucose SD
+($R=0.30$; bootstrap 0.19). Neither survives the bootstrap ($P=1$).
+\item \textbf{Lasso selects almost nothing.} With $\lambda_{1se}$ it kept no feature in any fold for HbA1c and
+glucose SD, so it predicts the mean.
+\item \textbf{No model ranking.} The random forest has lower per-person error than each other model in only 32--39 of
+64 cases (Wilcoxon $P=0.11$--0.50). We cannot confirm that random forests beat the Lasso, or that wearable
+features beat snapshot vitals: when every model is near the mean, there is no gap to detect.
+\item \textbf{Features used.} For fasting glucose all five top random-forest features are skin-temperature
+statistics; the first (\texttt{lowAct\_sk\_mean}) is also in the paper's top five. For mean glucose, EDA
+variability leads, echoing the paper's finding that EDA features matter most (there for blood counts;
+\cref{fig:e2imp}).
 \end{itemize}
 
-\paragraph{Why the result is null.} Most of the variance of every target is \emph{between} people: 78\% for
-fasting and mean glucose, 44\% for glucose SD, and 100\% for HbA1c, which is measured once per person (9 distinct
-values in 16 people). A leave-one-person-out model must therefore learn person-level differences from only 15
-training people. With 153 features this is hopeless for most targets. The paper had 54 people and many more
-visits, and even there fasting glucose ($R=0.242$) and HbA1c ($R=0.257$) were \emph{not} significant ($P=0.264$;
-\cref{tab:vspaper}). Our null result for these two labs is therefore consistent with the paper's own result for them.
+\paragraph{Is the pipeline working?} Yes. On control targets with a known answer, the same code predicts each person's
+own mean heart rate well ($R=0.73$ random forest, 0.79 Lasso) and gives $R=0$ for a shuffled HbA1c.
 
-\input{tables/e2_results}
+\paragraph{Why the result is null.} Most of the variance of every target is \emph{between} people: 78\% for fasting
+and mean glucose, 44\% for glucose SD and 100\% for HbA1c (one value per person). A leave-one-person-out model must
+learn these person-level differences from only 15 training people. Even the paper, with 54 people, found fasting
+glucose ($R=0.24$) and HbA1c ($R=0.26$) \emph{not} significant ($P=0.26$), so our null result for these two labs
+agrees with it.
+
+\input{tables/e2_compact}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{e2_model_comparison.png}
-\caption{E2 -- Leave-one-person-out $R$ (bootstrap mean and 95\% interval) for every model and target. Blue:
-153-feature wVS models; green: simple wVS linear models; orange: snapshot vitals (cVS analogue). Open diamonds: the
-paper's values for the same lab (Fig.~3a source data; wVS random forest, cVS linear and cVS random forest).}
+\includegraphics[width=0.92\linewidth]{e2_model_comparison.png}
+\caption{E2 -- $R$ for every model and target (bootstrap mean and 95\% interval, 200 replicates). Blue: 153-feature models; green: simple linear models; orange: snapshot vitals (cVS analogue). Open diamonds: the paper's values for the same lab (Fig.~3a source data).}
 \label{fig:e2}
 \end{figure}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{e2_observed_vs_predicted.png}
-\caption{E2 -- Observed vs.\ held-out predicted values of the 153-feature random forest (LOPOCV). Dashed: identity.}
-\label{fig:e2scatter}
-\end{figure}
-
-\input{tables/e2_wilcoxon}
-\input{tables/e2_features}
-\input{tables/e2_controls}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{e2_rf_importance.png}
-\caption{E2 -- Ten most important random-forest features for fasting glucose and HbA1c, coloured by signal.}
+\includegraphics[width=0.92\linewidth]{e2_rf_importance.png}
+\caption{E2 -- Ten most important random-forest features for fasting glucose and HbA1c, coloured by signal. With $R\approx0$ they show what the forest splits on, not physiology.}
 \label{fig:e2imp}
 \end{figure}
 
-\subsection{E3: length of the monitoring window (paper Fig.~4a)}
+\subsection{E3: length of the monitoring window (Fig.~4a)}
 \label{sec:res-e3}
-\paragraph{Setup.} The paper recomputes the 153 features on 1 day, 3 days, 1 week, 1 month and all data before each
-visit. BIG IDEAs participants wore the devices for only 8--10 days, so we use 1 day, 3 days, 5 days and all prior
-data. To compare windows fairly, every window is scored on the same visits: those with at least 5 days of earlier
-recording. That leaves 33 fasting-glucose visits and 42 visits for each other target, from 15 people. These are the
-later visits of each person, so the 1-day results differ from E2, which uses all visits.
-
-\paragraph{No consistent effect of window length.} \Cref{tab:e3} and \cref{fig:e3} show the bootstrap mean $R$.
-\begin{itemize}
-\item \textbf{Glucose SD and HbA1c:} $R$ stays near 0 for every window and both models (bootstrap mean 0.01--0.07).
-\item \textbf{Mean glucose:} the random forest gives the same $R$ for every window (0.22--0.24). The Lasso reaches a
-point $R$ of 0.41 with 5 days, but its bootstrap mean is only 0.08: the selected features change from one resample
-to the next.
-\item \textbf{Fasting glucose:} the random forest is best with 3 days (bootstrap 0.30, point 0.375) and worst with
-all prior data (0.18, point 0.05). This is the paper's direction, shorter windows beating all data, but the
-difference (0.13) is smaller than the bootstrap SD (about 0.2).
-\end{itemize}
-No $R$ in E3 is significant: the smallest raw $P$ is 0.26, before any correction for the 32 tests.
-
-\paragraph{Which visits are used matters as much as the window.} With the same features and model, the 1-day
-random forest for fasting glucose has a bootstrap $R$ of 0.22 on these 33 later visits but 0.06 on all 66 visits
-in E2. With 15 people, changing the set of visits moves $R$ by more than changing the window does.
-
-\input{tables/e3_windows}
+The paper used 1 day to 1 month of data before a visit. Our participants were recorded for only 8--10 days, so we
+compared 1, 3 and 5 days and all earlier data, on the same visits for every window (visits with $\geq$5 days of
+earlier data: 33 for fasting glucose, 42 for the others, 15 people). \Cref{fig:e3} shows \textbf{no consistent effect
+of window length}. Glucose SD and HbA1c stay near 0 for every window. Mean glucose is flat (random forest
+0.22--0.24). Fasting glucose is best with 3 days (0.30) and worst with all data (0.18), the paper's direction, but the
+gap is smaller than the bootstrap SD (about 0.2). No result is significant (smallest raw $P=0.26$). Changing
+\emph{which visits} are used moved $R$ more than changing the window: the same 1-day model gives 0.22 on these
+visits and 0.06 on all visits in E2.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{e3_time_windows.png}
-\caption{E3 -- $R$ (bootstrap mean, 95\% interval) of the random forest and the Lasso when the 153 features are computed
-on windows of 1, 3 or 5 days or all data before the visit (same visits in every window).}
+\includegraphics[width=0.92\linewidth]{e3_time_windows.png}
+\caption{E3 -- $R$ (bootstrap mean and 95\% interval, 100 replicates) when features use 1, 3 or 5 days or all data
+before the visit. Same visits in every window.}
 \label{fig:e3}
 \end{figure}
 
-\subsection{E4: personalised models (paper Fig.~5a)}
+\subsection{E4: personalised models (Fig.~5a)}
 \label{sec:res-e4}
-\paragraph{Setup.} We tested every visit that has at least two earlier visits from the same person: 36 fasting-glucose
-visits (11 people) and 61 visits each for mean and SD of 24-hour glucose (15 people). HbA1c is left out because it
-is a single value per person. All models except the population random forest may use the person's \emph{earlier}
-visits; none sees later ones (\cref{tab:e4,fig:e4}).
-
-\paragraph{Personal history dominates.}
+We predicted every visit that has at least two earlier visits of the same person (36 fasting-glucose visits from
+11 people; 61 visits for mean and SD of glucose from 15 people; HbA1c has one value per person and is left out).
+Five models were compared: a population random forest that never sees the person; the person's mean of earlier
+values; that mean plus a pooled linear model on wRHR and wRTemp; a random forest with the person ID as a feature; and a
+mixed-effects model (personal intercept and wRHR slope). Models use only \emph{earlier} visits (\cref{tab:e4}).
 \begin{itemize}
-\item \textbf{Fasting and mean glucose.} The person's own earlier average predicts the next value with $R=0.82$ and
-$0.81$, i.e.\ 67\% and 66\% of the variance. The population random forest reaches $R=0$ and $R=0.29$ (8\%) on the
-same visits. Per person, the personal mean has lower error than the population model for 8 of 11 people (fasting
-glucose, $P=0.042$) and 10 of 15 (mean glucose, $P=0.055$). The mixed-effects model gives $P=0.024$ for fasting
-glucose. The random forest with an ID feature gives $P<0.001$ for mean glucose (13 of 15 people).
-\item \textbf{Glucose SD.} The gain is smaller and uncertain: personal mean $R=0.42$ (18\%) and mixed effects
-$R=0.44$ (19\%) vs.\ 0 for the population model. All intervals reach 0, and no Wilcoxon test is significant
-($P=0.12$--0.30). Day-to-day glucose variability is less of a stable personal trait than its level, as already
-seen in the variance split (44\% between people).
+\item \textbf{Personal history dominates.} The person's own earlier average predicts fasting and mean glucose with
+$R=0.82$ and 0.81 (67\% and 66\% of the variance), against $R=0$ and 0.29 (8\%) for the population model. The
+personal models have lower error for most people ($P=0.02$--0.06; $P<0.001$ for the ID random forest on mean glucose).
+\item \textbf{Glucose SD} gains less ($R=0.42$ vs.\ 0) and the difference is not significant.
+\item \textbf{The wearable adds nothing on top} of the personal mean ($R=0.816$ vs.\ 0.820 for fasting glucose).
 \end{itemize}
-
-\paragraph{The wearable adds nothing on top.} Adding a pooled wRHR + wRTemp model to the personal mean leaves $R$
-unchanged or slightly lower (0.816 vs.\ 0.820 for fasting glucose, 0.808 vs.\ 0.813 for mean glucose). The
-mixed-effects model with a personal wRHR slope is no better than the plain personal mean. The random forest with the
-participant ID as a feature is clearly worse ($R=0.57$ and 0.65): with 153 other features and $p/3$ candidates per
-split, the 16 ID columns are rarely used.
-
-\paragraph{Caveats.} The bootstrap here resamples held-out predictions without refitting models, so its intervals
-are narrower than those of E2. The $P$ values are not corrected for the 12 tests. ``Earlier visits'' are only 1--7
-days earlier, because each participant was followed for about 10 days. The personal mean is therefore a short-term
-carry-forward, unlike the paper's patients followed for years.
+Caveat: the ``earlier'' visits are only 1--7 days earlier, and the $P$ values are not corrected for multiple tests.
 
 \input{tables/e4_personalized}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{e4_personalized.png}
-\caption{E4 -- Population vs.\ personalised models; $R$ with 95\% bootstrap interval. Orange: population random
-forest (never sees the person); blue: models that use the person's earlier visits.}
-\label{fig:e4}
-\end{figure}
-
-\subsection{E5: canonical correlation on the glycaemic group (paper Fig.~3d)}
+\subsection{E5: canonical correlation on a group of labs (Fig.~3d)}
 \label{sec:res-e5}
-\paragraph{Result (\cref{tab:e5}).} We linked the 153 features to the four glycaemic targets together, using the 65
-visits where all four exist. The correlation between the held-out canonical variates is $R=0.308$ on the
-original data, with bootstrap $0.233\pm0.201$. 26 of the 100 replicates have $R\leq0$, so the result is not
-significant ($P=0.26$). That is about the size of the paper's ``Metabolic'' group ($0.199\pm0.035$). The paper's
-estimate is significant because it rests on 54 people and many more visits.
-
-\paragraph{What the CCA picks up.} Inner LOPOCV most often chose the strongest penalty on the target side
-($c_2=0.1$). That penalty allows only one target, and the full-data fit puts all its weight on 24-hour mean glucose.
-The CCA therefore reduces to predicting mean glucose from a combination of 100 of the 153 features. It is led by
-EDA variability with negative weight (\texttt{lowAct\_gsr\_sd}, \texttt{gsr\_sd}) and daytime HR
-variability with positive weight. These are the same features that lead the E2 random forest for mean glucose
-(\cref{sec:res-e2}). The two methods agree on where the only (weak) glucose signal lies.
-
-\input{tables/e5_cca}
+Penalised CCA links the 153 features to all four glucose targets at once (65 visits with all four). The held-out
+correlation is $R=0.31$, bootstrap $0.23\pm0.20$ ($P=0.26$, not significant). That is close to the paper's
+``Metabolic'' lab group ($0.20\pm0.04$), which was significant because it rests on 54 people. The chosen penalty kept
+only one target, mean glucose, so the CCA reduces to predicting mean glucose. It is driven by the same EDA and daytime
+heart-rate variability features as the E2 random forest, so both methods agree on where the only weak signal is.

@@ -10,14 +10,12 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
-\usepackage{multirow}
 \usepackage{array}
-\usepackage{xcolor}
+\usepackage[table]{xcolor}
 \usepackage{caption}
-\usepackage{subcaption}
 \usepackage{enumitem}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
 \usepackage{cleveref}
 
@@ -25,9 +23,6 @@
 \definecolor{muted}{HTML}{52514e}
 \captionsetup{font=small,labelfont=bf}
 \setlist{nosep,leftmargin=1.4em}
-\newcommand{\R}{\ensuremath{R}}
-\newcommand{\ours}[1]{\textbf{#1}}
-\newcommand{\fillin}[1]{\textcolor{red}{[#1]}}
 \graphicspath{{figures/}}
 
 \begin{document}
@@ -56,7 +51,7 @@ Members & Ahmed Raza (24i-0026) \\
         & Abdul Sammad (24i-0095) \\
 Course & AI3002 -- Machine Learning \\
 Instructor & Ahmad Raza \\
-Submission date & 18 November 2026 \\
+Submission date & 19 November 2026 \\
 \bottomrule
 \end{tabular}
 \vfill
@@ -64,63 +59,39 @@ Submission date & 18 November 2026 \\
 produced by that code; results reported by the original authors are always labelled \emph{paper}.\par}
 \end{titlepage}
 
-\tableofcontents
-\newpage
-
 %======================================================================================== 1 INTRO
 \section{Introduction and problem understanding}
 \label{sec:intro}
+Clinic visits combine a few vital signs with blood tests (``clinical labs''). Labs are informative but need a
+visit and a needle, so they are taken only a few times a year. Smartwatches, meanwhile, record heart rate, skin
+temperature, electrodermal activity (EDA) and movement every minute. The base paper~\cite{dunn2021} asks:
+\emph{can continuous wearable vital signs predict the values of clinical lab tests?} If so, a watch could flag
+people whose labs are likely abnormal and track health between visits.
 
-A routine clinic visit combines a few vital signs (heart rate, temperature, blood pressure) with blood and urine
-tests (``clinical labs''). Vital signs are fast to take but rarely diagnostic. Labs are more specific, but they
-need an in-person visit and often a needle, so they are measured only a few times a year. Consumer
-smartwatches, meanwhile, record heart rate, skin temperature, electrodermal activity (EDA) and movement every
-minute of the day for months. The base paper~\cite{dunn2021} asks a simple question with large practical consequences:
-\emph{can the continuous vital signs recorded by a wearable predict the values of clinical laboratory tests?}
+\paragraph{Machine-learning task.} Supervised regression. Each example is one clinic visit: the inputs are features of
+the watch data recorded before the visit, the target is a lab value measured at the visit. Models are always
+tested on people they have never seen (leave-one-person-out cross-validation), because the real question is
+whether a model works for a new patient.
 
-If they can, wearables could flag people whose labs are likely to be abnormal (for example anaemia or
-dehydration) and help decide who needs a blood test. They could also track physiology between clinic visits.
-The research objectives of the paper are to
-(i)~compare resting heart rate measured by a watch (wRHR) with heart rate measured in the clinic (cHR);
-(ii)~predict 44 common clinical labs from wearable vital-sign features (wVS) and compare these models with
-models built on clinic vital signs (cVS);
-(iii)~test how the length and timing of the monitoring window change accuracy; and
-(iv)~test whether personalised models beat population models.
-
-The core machine-learning task is \textbf{supervised regression}. Each training example is one clinic visit:
-the inputs are features computed from the watch data recorded before the visit, and the target is a lab value
-measured at that visit. Models are judged on people they have never seen (leave-one-person-out
-cross-validation), because the practical question is whether a model works for a new patient.
-
-\paragraph{Goal of this Phase~1 report.} We re-implemented the paper's main methodology in Python and ran it
-end-to-end. The paper's wearable cohort lab results are not public (\cref{sec:data}). We therefore
-reproduced the parts that need only watch data on the authors' own public watch release, and ran the
-lab-prediction pipeline on the closest public substitute: a wearable and glucose dataset from the same research
-group. \Cref{tab:scope} summarises what was reproduced, how, and what was not.
+\paragraph{What we did.} We re-implemented the paper's method in Python and ran it end to end. The paper's lab results
+are private (\cref{sec:data}). We therefore ran the watch-only analysis on the authors' own public watch data and
+the lab-prediction pipeline on a public substitute from the same research group (\cref{tab:scope}).
 
 \begin{table}[h]
 \centering\small
-\caption{Scope of the reproduction. ``Same data'' means the paper's own public watch release; ``substitute''
-means the BIG IDEAs dataset (\cref{sec:bigideas}).}
+\caption{Scope. ``Same data'': the paper's public watch release. ``Substitute'': the BIG IDEAs dataset.}
 \label{tab:scope}
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{1.6cm}X}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{2.6cm}X}
 \toprule
-Paper analysis & Status & How \\
+Paper analysis & Status & Our experiment \\
 \midrule
-wRHR vs.\ cHR, resting definitions, circadian pattern, variance over 1--4 weeks (Fig.~1c--e, Ext.\ Fig.~1a) &
-Reproduced, same data & E1. Clinic dates are private, so pseudo-visits are placed every 30 days. Steps are a
-calibrated accelerometer proxy. cHR is taken from the paper. \\
-153-feature pipeline; RF, Lasso and linear wVS models; cVS models; feature importance; RF vs.\ Lasso
-(Fig.~3a--c, Suppl.\ Table~2b) & Reproduced, substitute & E2. Two of the 44 labs (glucose, HbA1c) plus two
-CGM-derived targets. Snapshot wristband vitals replace clinic vitals. \\
-Monitoring-window length (Fig.~4a, Ext.\ Fig.~2a) & Reproduced, substitute & E3. Windows of 1, 3 and 5 days and
-all prior data (participants have only 8--10 days). \\
-Personalised models (Fig.~5a) & Reproduced, substitute & E4. Personal mean, mixed-effects model and RF with an
-ID feature, predicting each visit from earlier visits. \\
-Penalised CCA on groups of related labs (Fig.~3d) & Reproduced, substitute & E5. One group: the four
-glycaemic targets. \\
-SEHR population models; single-person case study (Figs.~4b--c, 5a SEHR) & Not reproduced & Private hospital
-records. \\
+Watch vs.\ clinic resting heart rate (Fig.~1) & Reproduced, same data & E1 \\
+Lab prediction: 153 features, random forest, Lasso, linear and clinic-vital models (Fig.~3a--c) & Reproduced,
+substitute & E2: glucose, HbA1c and two glucose summaries \\
+Length of the monitoring window (Fig.~4a) & Reproduced, substitute & E3: 1, 3, 5 days, all data \\
+Personalised vs.\ population models (Fig.~5a) & Reproduced, substitute & E4 \\
+Penalised CCA on groups of labs (Fig.~3d) & Reproduced, substitute & E5: the glucose group \\
+Hospital-records cohort, single-person case study & Not reproduced & data are private \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -128,186 +99,108 @@ records. \\
 %======================================================================================== 2 PAPER SUMMARY
 \section{Summary of the base paper}
 \label{sec:paper}
+\paragraph{Data.} 54 participants of the Stanford iPOP study, followed for 3.3 years (about 42 fasting morning clinic
+visits each, with 44 labs and vital signs), who also wore an Intel Basis watch for 343 days on average. The watch
+recorded heart rate, skin temperature, EDA and steps once per minute. A second cohort of 28,694 hospital patients
+(clinic data only) was used for population and personalised clinic-vital models.
 
-\paragraph{Cohorts.} The main cohort is 54 participants of the Stanford integrative Personal Omics Profiling
-(iPOP) study (30 women, 24 men, aged 35--76). They were followed clinically for 3.3 years on average (about 42
-visits each). Each visit was a fasting morning visit between 07:00 and 09:00 with labs and vital signs. The
-participants also wore an Intel Basis smartwatch for 343 days on average. The watch recorded heart rate (PPG),
-skin temperature, EDA and steps once per minute: 157 million measurements over 18,522 days. A second,
-retrospective cohort of 28,694 Stanford hospital patients (SEHR) supplied clinic vitals and labs, but no wearable
-data, for the population and personalised clinic-vital models.
-
-\paragraph{Main components.}
+\paragraph{Method.}
 \begin{enumerate}
-\item \textbf{Resting heart rate from the watch.} A minute counts as resting if no steps (or fewer than 50 steps)
-were taken in the preceding 5, 10 or 60 minutes. wRHR is the mean HR over resting minutes between 07:00 and
-09:00 on the 1 week, 2 weeks or 1 month before a visit, and is compared with cHR.
-\item \textbf{Feature engineering (``digital biomarkers'').} From the minute-level signals the authors derived
-5,736 candidate features and, with five clinicians, kept 153. These are four statistics (mean, SD, median,
-kurtosis) of heart rate, steps, EDA, skin temperature and resting heart rate. Each is computed over the whole
-window, daytime and night-time, each crossed with high- and low-activity minutes (Suppl.\ Table~2a; our
-\cref{sec:features}).
-\item \textbf{Models.} Univariate, bivariate and multivariate linear regressions on wRHR and wRTemp;
-Lasso (\texttt{glmnet}, 100 $\lambda$ values, $\lambda_{\min}$ and $\lambda_{1\text{se}}$) whose selected
-features are refit with ordinary least squares; random forests (500 trees, $p/3$ features per split);
-and regularised canonical correlation analysis (CCA) on groups of physiologically related labs. Clinic-vital
-models use cHR and oral temperature in a bivariate linear model and a random forest.
-\item \textbf{Evaluation.} Leave-one-person-out cross-validation (LOPOCV). Accuracy is reported as
+\item \textbf{Watch resting heart rate (wRHR):} mean heart rate in minutes with no steps in the previous 5, 10 or
+60 minutes, between 07:00 and 09:00, over the 1--4 weeks before a visit; compared with clinic heart rate (cHR).
+\item \textbf{153 wearable features (wVS):} mean, SD, median and kurtosis of heart rate, steps, EDA, skin temperature
+and resting heart rate, computed over the whole window, day and night, each split into high- and low-activity
+minutes (selected from 5,736 candidates with clinicians).
+\item \textbf{Models:} random forests (500 trees); Lasso whose selected features are refit by least squares;
+simple linear models on wRHR and resting skin temperature (wRTemp); clinic-vital (cVS) models; penalised
+canonical correlation analysis (CCA) on groups of related labs.
+\item \textbf{Evaluation:} leave-one-person-out cross-validation (LOPOCV), scored with
 \begin{equation}
-R=\sqrt{1-\frac{\mathrm{RSS}_m}{\mathrm{RSS}_0}},\qquad \mathrm{RSS}=\sum_i (o_i-p_i)^2,
+R=\sqrt{1-\mathrm{RSS}_{\text{model}}/\mathrm{RSS}_{\text{mean}}},
 \label{eq:R}
 \end{equation}
-where RSS$_0$ is the residual sum of squares of a null model that predicts the training mean. $R^2$ is the
-share of variance explained on held-out people, and $R$ is set to 0 when the model is worse than the mean.
-Confidence bounds come from 1,000 bootstrap replicates, with Bonferroni correction over 44 labs.
-\item \textbf{Time windows and personalisation.} Features recomputed on 1 day, 3 days, 1 week, 1 month or all data
-before a visit. Personalised models (personal mean, mixed-effects models, random forests with the person
-identifier as a feature) were built on SEHR patients with more than 50 visits.
+where RSS$_{\text{mean}}$ is the error of predicting the training mean. $R=0$ means ``no better than the mean''.
+Uncertainty comes from 1,000 bootstrap replicates with Bonferroni correction over the 44 labs.
 \end{enumerate}
 
-\paragraph{Key findings reported by the authors~\cite{dunn2021}.}
-(1)~wRHR matched cHR on average (median 71 vs.\ 71 bpm) but varied less between visits: averaged over nine resting
-definitions the variance was 53.2 for wRHR vs.\ 93.2 for cHR. Wrist skin temperature, by contrast, was far more
-variable than oral temperature.
-(2)~Wearable random forests explained 6--21\% of the variance of haematocrit (HCT), red blood cell count (RBC),
-haemoglobin (HGB) and platelets (PLT) ($R=0.458$, 0.439, 0.384, 0.238), and EDA features were the strongest
-predictors of HCT, HGB and RBC.
-(3)~Random forests beat Lasso, and wVS models beat cVS models for 37 of 44 labs.
-(4)~Short windows worked best: for haematology, $R$ was 0.411 with 1 day of data but 0 with 1 month.
+\paragraph{Key findings reported by the authors.}
+(1)~wRHR matched cHR on average but varied less (variance 53.2 vs.\ 93.2).
+(2)~Wearable random forests predicted haematocrit, red cell count, haemoglobin and platelets ($R=0.24$--0.46), with
+EDA features as the strongest predictors.
+(3)~Random forests beat the Lasso, and wearable models beat clinic-vital models for 37 of 44 labs.
+(4)~Short windows worked best (haematology: $R=0.41$ with 1 day, 0 with 1 month).
 (5)~Personalised models explained on average 43\% more variance than population models.
 
 %======================================================================================== 3 DATA
 \section{Datasets}
 \label{sec:data}
-
-\subsection{Availability of the original data}
-The paper's data statement gives only the Intel Basis watch data
-(\url{http://ipop-data.stanford.edu/wearable_data/Stanford_Wearables_data.tar}); figure-level source data and
-supplementary tables cover the rest. The README of the authors' code~\cite{code} states that their R script ``requires clinical data''
-stored in a private \texttt{SECURE\_data} folder. That folder holds the iPOP labs, the clinic vitals, the merged
-watch--lab table and all SEHR records. We inspected every file in the public 20.4\,GB archive by reading its tar
-headers remotely. It contains 48 per-second Basis CSV files with only \texttt{time}, \texttt{hr},
-\texttt{accel\_magnitude} and \texttt{skin\_temp}, the raw data of one participant, and figure data for a 2017
-paper. It has \textbf{no lab results, no clinic vital signs, no EDA, no step counts, and no identifiers linking
-the files to iPOP participants}. Exact reproduction of the lab-prediction results is therefore impossible. We
-used two public datasets instead (\cref{tab:datasets}).
+\paragraph{The original data is only partly public.} The paper's data link gives only the Basis watch files. The
+authors' code~\cite{code} reads the labs, clinic vitals and hospital records from a private folder. We listed every
+file in the public 20.4\,GB archive: it has heart rate, skin temperature and acceleration, but \textbf{no lab
+results, no clinic vitals, no EDA, no step counts and no participant IDs}. Exact reproduction of the lab results is
+therefore impossible, so we used two public datasets (\cref{tab:datasets}). The instructor approved this
+substitution.
 
 \begin{table}[t]
 \centering\small
-\caption{Data used in the paper and in this reproduction.}
+\caption{Data used by the paper and by us.}
 \label{tab:datasets}
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.5cm}XXX}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
 \toprule
- & \textbf{Paper (iPOP wearables)} & \textbf{Stanford public watch release} & \textbf{BIG IDEAs (substitute)} \\
+ & \textbf{Paper (iPOP)} & \textbf{Stanford public watch data} & \textbf{BIG IDEAs (substitute)} \\
 \midrule
-Source & private (\texttt{SECURE\_data}) & ipop-data.stanford.edu, cited by the paper & PhysioNet, ODC-By 1.0 (same lab as the paper) \\
-People & 54 & 48 device files (\cref{tab:e1cohort}) & 16 (HbA1c 5.2--6.4\%) \\
-Duration & 343 days of watch wear on average & weeks to months per person & 8--10 days per person \\
-Device & Intel Basis (1/min) & Intel Basis (1/s) & Empatica E4 + Dexcom G6 CGM \\
-Signals & HR, skin temp, EDA, steps & HR, skin temp, accel.\ magnitude & HR, skin temp, EDA, 3-axis accel.\ (steps derived) \\
-Targets & 44 clinical labs, clinic HR/temp & none & CGM glucose (5 min), HbA1c, food log \\
-Used for & -- & E1 (resting HR, Fig.~1) & E2--E5 (lab prediction, Figs.~3--5) \\
+Access & private & public, cited by the paper~\cite{li2017} & PhysioNet~\cite{bigideas,physionet}, same lab \\
+People & 54 & 48 device files (43 people) & 16 (HbA1c 5.2--6.4\%) \\
+Duration & 343 days of wear & about 118 days each & 8--10 days each \\
+Device & Intel Basis, 1/min & Intel Basis, 1/s & Empatica E4 wristband + Dexcom G6 glucose monitor \\
+Signals & HR, skin temp., EDA, steps & HR, skin temp., acceleration & HR, skin temp., EDA, acceleration \\
+Targets & 44 labs, clinic vitals & none & glucose every 5 min, HbA1c, food log \\
+Used for & -- & E1 & E2--E5 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Stanford public watch release (E1)}
-The release accompanies Li \textit{et al.}\ (2017)~\cite{li2017}, the study that first collected Basis data in the iPOP
-cohort and that the base paper cites as the source of its watch data. Each file holds one row per second with
-heart rate (bpm, present in about 40\% of seconds because the watch measures intermittently), accelerometer
-magnitude (arbitrary units) and wrist skin temperature (\textdegree F). Five participants have a second device
-file (suffix \texttt{b}), which we merged with the first. The release has no clinic visits, so the comparison
-with clinic heart rate uses the paper's published values (source data of Fig.~1).
+\paragraph{Stanford public watch data (E1).} Released with Li \textit{et al.}~\cite{li2017}, the source the paper cites for
+its watch data. It has no clinic visits, so we compare with the paper's published clinic values.
 
-\subsection{BIG IDEAs glycaemic and wearable dataset (E2--E5)}
-\label{sec:bigideas}
-This substitute dataset~\cite{bigideas}, published on PhysioNet~\cite{physionet}, comes from the BIG IDEAs Lab
-(Dunn and colleagues, the same research group), which first used it to estimate glucose from smartwatch
-data~\cite{bent2021}; the group's open tools for this wristband are in its Digital Biomarker Discovery
-Pipeline~\cite{dbdp}. Sixteen
-adults with normal to pre-diabetic HbA1c wore an Empatica E4 wristband and a Dexcom G6 continuous glucose
-monitor (CGM) for 8--10 days and logged their food. The E4 records the same four physiological signals as the
-Basis watch: heart rate derived from PPG (1\,Hz), EDA (4\,Hz), skin temperature (4\,Hz) and acceleration
-(32\,Hz). Glucose and HbA1c are two of the paper's 44 labs (GLU and A1C), so it is the only public dataset we
-found that allows a like-for-like comparison with published numbers. Its limitations are serious, and we discuss
-them in \cref{sec:discussion}: 16 people, about one week each, CGM interstitial glucose instead of serum glucose,
-and one HbA1c value per person.
-
-We built one ``visit'' per study day at 07:00, mirroring the paper's fasting 07:00--09:00 clinic visits. For
-each visit we defined four lab-like targets:
+\paragraph{BIG IDEAs (E2--E5).} Sixteen adults with normal to pre-diabetic HbA1c wore an Empatica E4 wristband and a
+continuous glucose monitor (CGM) for 8--10 days~\cite{bigideas,bent2021}. The E4 records the same four signals as
+the Basis watch. Glucose and HbA1c are two of the paper's 44 labs, which makes this the only public dataset we found
+that allows a like-for-like comparison. We created one ``visit'' per day at 07:00, like the paper's 07:00--09:00
+fasting visits, with four targets:
 \begin{itemize}
-\item \textbf{GLU} (fasting glucose): mean CGM glucose 06:30--07:00, requiring at least 4 readings. Visits with
-any food logged in the 3 hours before 07:00 are excluded. This is the analogue of the paper's serum glucose.
-\item \textbf{A1C}: the participant's HbA1c, a true laboratory value, repeated on each of that person's visits.
-\item \textbf{MEAN24} and \textbf{SD24}: mean and SD of CGM glucose over the same 24 hours as the features
-(average glycaemia and glycaemic variability). These are extra targets with no paper equivalent.
+\item \textbf{GLU}, fasting glucose: mean CGM glucose 06:30--07:00, no food in the previous 3 hours (66 visits,
+$114\pm17$\,mg/dL);
+\item \textbf{A1C}, HbA1c: a real lab value, one per person (96 visits, $5.71\pm0.26$\%);
+\item \textbf{MEAN24} and \textbf{SD24}: mean and SD of glucose over the 24 hours before the visit (92 visits each,
+$114.5\pm11.9$ and $18.7\pm6.3$\,mg/dL); extra targets with no paper equivalent.
 \end{itemize}
-The inputs are the 153 features computed from the 24 hours of wristband data before the visit, plus
-``snapshot'' vital signs (\cref{sec:method}).
-\input{tables/bigideas_targets}
 
 %======================================================================================== 4 PREPROCESSING
 \section{Preprocessing}
 \label{sec:prep}
-
 \begin{enumerate}
-\item \textbf{Streaming and per-minute aggregation.} The paper works at one value per minute. To fit the
-data on a laptop (about 25\,GB of raw files, 25\,GB of free disk), each raw file is downloaded, reduced to
-per-minute summaries and then deleted.
-\begin{itemize}
-\item Basis files: each CSV is fetched separately from the remote tar with HTTP range requests. We keep per
-minute the mean, minimum and maximum HR, mean skin temperature, mean and maximum acceleration, and the number of
-seconds whose acceleration exceeds each of five thresholds.
-\item E4 data: we keep per minute the mean HR, EDA and skin temperature, plus acceleration statistics and a
-step count.
-\end{itemize}
-Timestamps are kept in local wall-clock time because the paper reasons in local time (07:00--09:00 visits,
-day/night).
-\item \textbf{Cleaning.}
-\begin{itemize}
-\item Heart rate outside 30--220\,bpm is removed.
-\item As in the paper, values more than 3 SD from the mean are removed, per participant and per signal.
-\item E4 minutes with skin temperature below 25\,\textdegree C are treated as off-wrist and blanked.
-\item A minute counts as missing for steps if less than half of its accelerometer samples are present.
-\item Missing minutes stay missing: features are computed from the minutes that exist.
-\end{itemize}
-\item \textbf{Steps.} Neither public dataset contains step counts.
-\begin{itemize}
-\item E4: we derive steps from the 32\,Hz acceleration. We band-pass the vector magnitude (0.5--3\,Hz,
-4th-order Butterworth), count peaks above 0.1\,$g$ at least 0.25\,s apart, and keep only peaks inside 5-second
-windows that contain at least 4 peaks, which rejects isolated arm movements.
-\item Basis: a second is ``active'' if the acceleration magnitude exceeds a threshold, and active seconds are
-converted to steps. The threshold and conversion factor are calibrated so that the cohort's mean step rate
-equals the paper's reported 4.05 steps/min (Suppl.\ Table~1c).
-\end{itemize}
-\item \textbf{Flags.}
-\begin{itemize}
-\item Resting minute: no steps in the current and previous 9 minutes, the paper's chosen ``10 minutes without
-steps''. The other definitions are used in E1.
-\item Daytime: 06:00--22:00, from a comment in the authors' code.
-\item High-activity minute: at least 60 steps/min. The paper does not state its threshold. We chose a value
-above the very low cadences of incidental movement and below the 100 steps/min heuristic for
-moderate-intensity walking~\cite{tudorlocke}.
-\end{itemize}
-\item \textbf{Windowing and coverage.} Features for a visit use only data recorded strictly before it, so the
-target never leaks into the inputs. Windows with heart-rate data in fewer than 50\% of minutes are dropped.
-\item \textbf{Missing features, scaling and encoding.}
-\begin{itemize}
-\item Some features can be undefined, such as kurtosis when a subset has fewer than four minutes. These are
-filled with the median of the \emph{training} fold only.
-\item Lasso inputs are standardised inside each fit, as \texttt{glmnet} does. Random forests need no scaling.
-\item There are no categorical inputs, except the participant identifier in E4, which is one-hot encoded.
-\end{itemize}
-\item \textbf{Splits.} There is no random train/test split: every evaluation is leave-one-person-out, as in the
-paper. The Lasso's $\lambda$ is chosen by an inner leave-one-person-out loop on the training people only.
+\item \textbf{Per-minute summaries.} The paper works with one value per minute. To fit about 25\,GB of raw data on
+a laptop, each file is downloaded, reduced to per-minute summaries and deleted (about 150\,MB is kept).
+\item \textbf{Cleaning.} Heart rate outside 30--220\,bpm is removed; as in the paper, values more than 3 SD from a
+person's mean are removed; E4 minutes with skin temperature below 25\,\textdegree C are treated as off-wrist.
+Missing minutes stay missing and features use the minutes that exist.
+\item \textbf{Steps.} Neither dataset has step counts, so we derive them from acceleration. For the E4 we count
+walking peaks in the band-passed signal. For the Basis watch we count active seconds and calibrate them to the
+paper's average of 4.05 steps/min.
+\item \textbf{Minute labels.} Resting: no steps in the last 10 minutes (the paper's main definition). Daytime:
+06:00--22:00 (from the authors' code). High activity: $\geq$60 steps/min (the paper gives no threshold; walking at
+moderate intensity is about 100 steps/min~\cite{tudorlocke}).
+\item \textbf{No leakage.} A visit's features use only data recorded before it. Windows with heart rate in fewer
+than half of the minutes are dropped. Undefined features (e.g.\ kurtosis of very few minutes) are filled with the
+training-fold median. The Lasso standardises its inputs; random forests need no scaling.
+\item \textbf{Splits.} No random train/test split: every evaluation is leave-one-person-out, as in the paper.
 \end{enumerate}
 
 %======================================================================================== 5 METHOD
 \section{Methodology and implementation}
 \label{sec:method}
-
-\Cref{fig:workflow} shows the pipeline. All code is in Python. Module names refer to the \texttt{phase1/src}
-folder.
+\Cref{fig:workflow} shows the pipeline (code in \texttt{phase1/src}).
 
 \begin{figure}[t]
 \centering
@@ -318,13 +211,13 @@ folder.
   arr/.style={-{Stealth[length=2mm]}, muted, thick}]
 \node[box] (raw) {Raw wearable signals\\HR, EDA, skin temp, accel.};
 \node[box, right=of raw] (min) {Per-minute summaries\\cleaning, outliers};
-\node[box, right=of min] (flag) {Minute flags\\steps, resting, day/night, activity};
+\node[box, right=of min] (flag) {Minute labels\\steps, resting, day/night, activity};
 \node[box, right=of flag] (win) {Window before visit\\1 d (default), 3 d, 5 d, all};
 \node[hl, below=8mm of win] (feat) {153 wVS features\\4 stats $\times$ 5 signals $\times$ 9 subsets};
-\node[box, left=of feat] (models) {Models\\RF, Lasso$+$OLS, linear baselines, snapshot vitals};
+\node[box, left=of feat] (models) {Models\\RF, Lasso$+$OLS, linear, snapshot vitals};
 \node[box, left=of models] (cv) {Leave-one-person-out CV\\inner LOPO for $\lambda$};
-\node[box, left=of cv] (eval) {$R$ statistic, bootstrap CI, Bonferroni, Wilcoxon};
-\node[box, below=8mm of flag, xshift=-0mm, yshift=-14mm, text width=3.6cm, draw=muted, dashed] (tgt) {Targets at visit (07:00)\\GLU, A1C, MEAN24, SD24};
+\node[box, left=of cv] (eval) {$R$ statistic, bootstrap, Bonferroni, Wilcoxon};
+\node[box, below=6mm of models, text width=3.6cm, dashed] (tgt) {Targets at visit (07:00)\\GLU, A1C, MEAN24, SD24};
 \draw[arr] (raw) -- (min);
 \draw[arr] (min) -- (flag);
 \draw[arr] (flag) -- (win);
@@ -334,115 +227,49 @@ folder.
 \draw[arr] (cv) -- (eval);
 \draw[arr] (tgt.west) -| (cv.south);
 \end{tikzpicture}
-\caption{Implementation workflow (E2--E5). E1 uses the first three stages on the Basis data, then resting HR and
-temperature summaries around pseudo-visits.}
+\caption{Implementation workflow for E2--E5. E1 uses the first three stages, then resting heart rate and
+temperature around pseudo-visits.}
 \label{fig:workflow}
 \end{figure}
 
-\subsection{Wearable feature engineering}
-\label{sec:features}
-\texttt{features.py} reproduces Supplementary Table~2a exactly. For a window of flagged minutes, we take nine
-subsets: all, daytime and night-time minutes, each further split into all, high-activity and low-activity
-minutes. On each subset we compute the mean, SD, median and kurtosis of heart rate (\texttt{hr}), steps
-(\texttt{st}), EDA (\texttt{gsr}) and skin temperature (\texttt{sk}). On the three time-of-day subsets we also
-compute the same statistics of resting heart rate (\texttt{rhr}). We drop \texttt{st\_median} there because the
-median step count is almost always 0, as in the paper's table. This gives $3\times19+6\times16=153$ features
-with the paper's names, for example \texttt{night\_highAct\_hr\_median}. For the paper's simpler baselines we
-also compute the mean and SD of resting skin temperature (wRTemp) over resting minutes.
+\paragraph{Features.} \texttt{features.py} reproduces the paper's Supplementary Table~2a: nine subsets of minutes (all,
+day, night, each split into all, high-activity and low-activity) $\times$ mean, SD, median and kurtosis of heart rate,
+steps, EDA and skin temperature, plus resting heart rate on three subsets. This gives the same 153 features with the
+paper's names (e.g.\ \texttt{night\_highAct\_hr\_median}).
 
-\subsection{Models}
-\label{sec:models}
-\texttt{evaluation.py} mirrors the R script line by line where possible:
+\paragraph{Models.} Implemented in \texttt{evaluation.py}, following the authors' R code:
 \begin{itemize}
-\item \textbf{Random forest}~\cite{breiman}: \texttt{RandomForestRegressor}~\cite{sklearn} with 500 trees, $p/3$ candidate features per split
-and a minimum leaf size of 5, matching the defaults of R's \texttt{randomForest} for regression.
-\item \textbf{Lasso~\cite{tibshirani} $+$ OLS} (\texttt{LassoSelectOLS}), re-creating \texttt{glmnet}~\cite{glmnet}:
-\begin{itemize}
-\item a path of 100 geometrically spaced $\lambda$ values on standardised features;
-\item one inner cross-validation fold per training participant, as \texttt{cv.glmnet(foldid=person)} in the
-authors' code;
-\item $\lambda_{\min}$ minimises the weighted cross-validated MSE, and $\lambda_{1\text{se}}$ is the largest
-$\lambda$ within one standard error of it;
-\item the features with non-zero coefficients are refit by ordinary least squares, exactly as the authors do
-with \texttt{lm}; if none survive, the model predicts the training mean.
-\end{itemize}
-\item \textbf{Linear wVS baselines:}
-\begin{itemize}
-\item univariate: mean wRHR, or mean wRTemp;
-\item bivariate: wRHR $+$ wRTemp;
-\item multivariate: means and SDs of both.
-\end{itemize}
-\item \textbf{Snapshot-vital models} (the cVS analogue): BIG IDEAs has no clinic vital signs. A clinic reading
-is a single seated measurement, so we take the mean HR and skin temperature over the 5 minutes before the visit
-from the same wristband. We fit the paper's bivariate linear model and a random forest on these two inputs.
-This isolates the question the paper actually tests: does 24 hours of continuous data beat a single snapshot?
+\item \textbf{Random forest}~\cite{breiman,sklearn}: 500 trees, 1/3 of the features tried per split, minimum leaf
+size 5 (R's defaults).
+\item \textbf{Lasso~\cite{tibshirani} + OLS:} we re-created \texttt{glmnet}~\cite{glmnet}: 100 $\lambda$ values,
+$\lambda$ chosen by an inner leave-one-person-out loop ($\lambda_{\min}$ or the sparser $\lambda_{1se}$), then the
+selected features are refit with ordinary least squares.
+\item \textbf{Linear baselines:} wRHR, wRTemp, both, or their means and SDs.
+\item \textbf{Snapshot vitals} (stand-in for clinic vitals, which BIG IDEAs lacks): mean heart rate and skin
+temperature in the 5 minutes before the visit, in a linear model and a random forest. This tests ``one short
+reading vs.\ 24 hours of data''.
+\item \textbf{Penalised CCA}~\cite{witten} (E5) and \textbf{personalised models} (E4), described with their results.
 \end{itemize}
 
-\subsection{Evaluation protocol}
-\label{sec:evalproto}
-\begin{itemize}
-\item \textbf{LOPOCV.} For each participant, every model is trained on all other participants and predicts that
-participant's visits. $R$ (\cref{eq:R}) is computed once over all held-out predictions, with the training mean
-of each fold as the null prediction, and clamped at 0.
-\item \textbf{Bootstrap.} As in the paper, each replicate resamples visits with replacement and reruns the
-\emph{entire} LOPOCV training procedure.
-\begin{itemize}
-\item We report the mean of the bootstrap $R$ values and mean $\pm1.96$\,SD as the 95\% interval.
-\item The P-value is the share of replicates with $R=0$ multiplied by the number of tests (Bonferroni, four
-targets).
-\item All P-values in the paper's Fig.~3a source data are multiples of $44/1000$, which is how we inferred this
-rule.
-\end{itemize}
-\item \textbf{Model comparisons.} Two-sided Wilcoxon signed-rank tests on per-participant mean squared error,
-pooled over targets, mirroring the paper's Wilcoxon comparisons across labs.
-\end{itemize}
-
-\subsection{Experiments}
-\begin{itemize}
-\item \textbf{E1 -- resting HR and temperature} (paper Fig.~1c--e, Ext.\ Data Fig.~1a), Stanford data.
-\begin{itemize}
-\item Hourly medians of wRHR and wRTemp under four resting definitions.
-\item For pseudo-visits placed every 30 days of each participant's recording: wRHR and wRTemp at 07:00--09:00
-over the 7, 14 or 30 days before the visit, with no steps for 5, 10 or 60 minutes. These are compared with the
-paper's per-definition medians and SDs.
-\end{itemize}
-\item \textbf{E2 -- lab prediction} (Fig.~3a--c, Suppl.\ Table~2b): all models of \cref{sec:models} on the four
-targets. Also random-forest feature importance, averaged over the LOPOCV folds, and how often Lasso selects each
-feature.
-\item \textbf{E3 -- window length} (Fig.~4a, Ext.\ Data Fig.~2a): features recomputed on 1 day, 3 days, 5 days
-and all prior data. All windows are evaluated on the same visits (those with at least 5 days of earlier data).
-\item \textbf{E4 -- personalisation} (Fig.~5a). Every visit with at least two earlier visits from the same person
-is predicted by five models:
-\begin{itemize}
-\item a population RF that never sees that person;
-\item the person's mean of earlier values;
-\item personal mean $+$ a pooled linear model of the deviation;
-\item an RF with the participant ID as a feature;
-\item a mixed-effects model (random intercept and wRHR slope).
-\end{itemize}
-Training uses only the person's earlier visits, never later ones.
-\item \textbf{E5 -- penalised CCA} (Fig.~3d). A rank-1 penalised matrix decomposition (Witten
-\textit{et al.}~\cite{witten}, the method of the authors' \texttt{PMA} package) links the 153 features to the
-group of four glycaemic targets. L1 penalties are chosen from $\{0.1,0.5,0.7\}$ by inner LOPOCV, as in the paper.
-$R$ is the correlation between the held-out canonical variates.
-\end{itemize}
+\paragraph{Evaluation.} $R$ (\cref{eq:R}) is computed over all held-out predictions, clamped at 0. As in the paper,
+each bootstrap replicate resamples visits and reruns the \emph{whole} leave-one-person-out training. We report the
+bootstrap mean and 95\% interval. $P$ is the share of replicates with $R=0$, times the number of targets
+(Bonferroni); we inferred this rule from the paper's source data, where every $P$ is a multiple of $44/1000$.
+Models are compared with Wilcoxon signed-rank tests on per-person errors.
 
 %======================================================================================== 6 SETUP
 \section{Experimental setup}
 \label{sec:setup}
 \begin{itemize}
-\item \textbf{Software:} Python 3.12.7; NumPy 2.5, pandas 3.0, SciPy 1.18, scikit-learn 1.9.1, statsmodels 0.15,
-joblib 1.6, PyArrow 26, Matplotlib 3.11 (pinned in \texttt{requirements.txt})~\cite{pandas,sklearn,statsmodels}.
-\item \textbf{Hardware:} Windows~11 laptop, Intel Core i5-1245U (10 cores, 12 threads), 16\,GB RAM, no GPU.
-\item \textbf{Seeds:} 42 everywhere (\texttt{src/config.py}).
-\item \textbf{Bootstrap replicates:} 200 (E2) and 100 (E3, E5) instead of the paper's 1,000. One replicate of the
-153-feature random forest needs 16 complete LOPOCV fits; 1,000 replicates for every model, target and window
-would take more than a day on this laptop. The flag \texttt{--n-boot 1000} runs the paper's setting. E4
-bootstraps its held-out predictions 1,000 times.
-\item \textbf{Parameters:} as in \cref{sec:models,sec:prep}; a parameter-by-parameter mapping from the authors'
-R code to our Python is given in the README.
-\item \textbf{Commands:} \texttt{run\_all.ps1} (Windows) or \texttt{run\_all.sh} runs downloads, preprocessing
-and all experiments in order.
+\item \textbf{Software:} Python 3.12.7 with NumPy, pandas, SciPy, scikit-learn 1.9.1, statsmodels and
+Matplotlib~\cite{pandas,sklearn,statsmodels}; exact versions in \texttt{requirements.txt}.
+\item \textbf{Hardware:} Windows 11 laptop, Intel Core i5-1245U (10 cores), 16\,GB RAM, no GPU (none is needed).
+Running all experiments takes about 4 hours.
+\item \textbf{Settings:} random seed 42 everywhere. 200 bootstrap replicates for E2 and 100 for E3 and E5, instead of
+the paper's 1,000, which would take more than a day on this laptop. The option
+\texttt{-{}-n-boot 1000} runs the paper's setting.
+\item \textbf{Running it:} one script downloads the data and runs everything (\texttt{run\_all.ps1} on Windows,
+\texttt{run\_all.sh} elsewhere). The README maps every paper parameter to our code.
 \end{itemize}
 
 %======================================================================================== 7 RESULTS
@@ -461,7 +288,8 @@ and all experiments in order.
 \input{sections/discussion}
 
 %======================================================================================== REFERENCES
-\begin{thebibliography}{99}\small
+\begin{thebibliography}{99}\footnotesize
+\setlength{\itemsep}{1pt}
 \bibitem{dunn2021} J.~Dunn, L.~Kidzi\'nski, R.~Runge, D.~Witt, J.~L.~Hicks, S.~M.~Schüssler-Fiorenza~Rose, X.~Li,
 A.~Bahmani, S.~L.~Delp, T.~Hastie, M.~P.~Snyder. Wearable sensors enable personalized predictions of clinical
 laboratory measurements. \textit{Nature Medicine} 27, 1105--1112 (2021). doi:10.1038/s41591-021-01339-0.
@@ -477,9 +305,6 @@ interstitial glucose from noninvasive smartwatches. \textit{npj Digital Medicine
 doi:10.1038/s41746-021-00465-w.
 \bibitem{physionet} A.~L.~Goldberger \textit{et al.} PhysioBank, PhysioToolkit, and PhysioNet: components of a new
 research resource for complex physiologic signals. \textit{Circulation} 101, e215--e220 (2000).
-\bibitem{dbdp} B.~Bent \textit{et al.} The Digital Biomarker Discovery Pipeline: an open-source software platform
-for the development of digital biomarkers using mHealth and wearables data. \textit{Journal of Clinical and
-Translational Science} 5, e19 (2021).
 \bibitem{breiman} L.~Breiman. Random forests. \textit{Machine Learning} 45, 5--32 (2001).
 \bibitem{tibshirani} R.~Tibshirani. Regression shrinkage and selection via the lasso. \textit{Journal of the
 Royal Statistical Society B} 58, 267--288 (1996).
