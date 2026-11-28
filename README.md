@@ -68,4 +68,7 @@ The data (about 25 GB of downloads, reduced to about 150 MB on disk) is **not** 
 
 ## License
 
-Code and documentation: [MIT](LICENSE). Datasets and the paper's source data remain under their original terms.
+The code and documentation written for this project are released under the [MIT License](LICENSE). Third-party material keeps its own terms:
+
+- `phase1/paper_reported/`: source-data files published with Dunn *et al.* (2021), included for comparison only;
+- the datasets (not stored in this repository): the Stanford wearables release and BIG IDEAs (PhysioNet, Open Data Commons Attribution 1.0).
