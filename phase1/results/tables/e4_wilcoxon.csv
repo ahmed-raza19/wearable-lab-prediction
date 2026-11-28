@@ -1,0 +1,13 @@
+target,comparison,n_people,better_in,W,p_value
+GLU,Personal mean vs Population RF,11,8,10.0,0.0419921875
+GLU,Personal mean + wVS linear vs Population RF,11,8,10.0,0.0419921875
+GLU,Personal RF (ID feature) vs Population RF,11,7,11.0,0.0537109375
+GLU,Mixed effects (wRHR + wRTemp) vs Population RF,11,8,8.0,0.0244140625
+MEAN24,Personal mean vs Population RF,15,10,26.0,0.05535888671875
+MEAN24,Personal mean + wVS linear vs Population RF,15,10,25.0,0.04791259765625
+MEAN24,Personal RF (ID feature) vs Population RF,15,13,5.0,0.0006103515625
+MEAN24,Mixed effects (wRHR + wRTemp) vs Population RF,15,10,26.0,0.05535888671875
+SD24,Personal mean vs Population RF,15,10,36.0,0.1876220703125
+SD24,Personal mean + wVS linear vs Population RF,15,10,41.0,0.30279541015625
+SD24,Personal RF (ID feature) vs Population RF,15,10,34.0,0.15142822265625
+SD24,Mixed effects (wRHR + wRTemp) vs Population RF,15,10,32.0,0.12054443359375

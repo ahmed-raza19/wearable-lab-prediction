@@ -1,0 +1,39 @@
+ threshold  active_sec_per_min  mean_steps_per_min_at_100spm  chosen  steps_per_active_second_used
+       100           27.598014                     45.996690   False                           NaN
+       300           21.990352                     36.650586   False                           NaN
+      1000           14.224571                     23.707618   False                           NaN
+      3000            4.934013                      8.223356    True                      0.820833
+     10000            0.145640                      0.242733   False                           NaN
+                                    quantity this_study_public_basis   paper_SuppTable1c
+                                participants                      43                  54
+days with HR data per participant, mean (SD)                118 (95) 343 (241) days worn
+                                 wHR minutes               4,685,581          25,989,809
+                wHR mean / SD / median (bpm)      71.64 / 12.43 / 71  75.69 / 17.36 / 73
+                wTemp mean / SD / median (F)     89.55 / 3.82 / 90.1 88.43 / 4.02 / 88.7
+                Steps/min mean / SD / median         4.05 / 7.81 / 0    4.05 / 19.37 / 0
+
+--- pseudo-visits, all mornings ---
+ rest_window  days_prior  wRHR_median  wRHR_sd  wRTemp_median  wRTemp_sd  n_obs  n_people  wRHR_within_sd  wRHR_between_sd  p_cHR_median  p_wRHR_median  p_cHR_sd  p_wRHR_sd  p_cTemp_median  p_wRTemp_median  p_cTemp_sd  p_wRTemp_sd  p_n_obs
+          60           7    74.709999    12.96          94.60       2.70     23        13            3.61            13.54            70           70.0      9.98       8.70            97.9             88.9        0.35         2.47      256
+          60          14    68.449997    12.20          93.74       2.66     41        18            3.66            11.56            71           70.0     10.11       8.58            97.9             86.1        0.37         2.79      250
+          60          30    67.919998    11.55          93.22       2.63     55        21            4.16            11.08            71           70.0      9.96       7.20            97.9             89.2        0.36         3.07      203
+          10           7    64.599998     9.54          92.32       2.67    115        35            3.49             9.27            71           70.5      9.77       7.24            97.9             89.1        0.36         2.07      200
+          10          14    65.540001     9.53          91.88       3.20    143        35            3.33             9.33            71           71.0      9.43       6.70            97.9             89.2        0.36         2.24      226
+          10          30    65.470001     9.07          91.73       3.01    167        35            3.05             8.77            71           71.0      9.42       6.75            97.9             89.5        0.36         2.30      248
+           5           7    66.110001     9.05          90.75       3.31    147        35            3.70             8.77            71           71.0      9.68       7.10            97.9             89.2        0.36         2.07      175
+           5          14    67.629997     8.94          90.90       3.21    161        35            3.36             8.62            71           72.0      9.28       6.62            97.9             89.2        0.37         2.32      197
+           5          30    66.900002     8.52          90.80       2.99    176        35            2.42             8.32            71           72.0      9.25       6.42            97.9             89.3        0.37         2.34      232
+mean wRHR variance over the 9 definitions: ours 105.4, paper 53.3; paper cHR variance 93.3
+
+--- pseudo-visits, awake mornings only ---
+ rest_window  days_prior  wRHR_median  wRHR_sd  wRTemp_median  wRTemp_sd  n_obs  n_people  wRHR_within_sd  wRHR_between_sd  p_cHR_median  p_wRHR_median  p_cHR_sd  p_wRHR_sd  p_cTemp_median  p_wRTemp_median  p_cTemp_sd  p_wRTemp_sd  p_n_obs
+          60           7    58.980000    10.90      93.650002       2.84     11        10            4.38            10.71            70           70.0      9.98       8.70            97.9             88.9        0.35         2.47      256
+          60          14    64.510002    10.12      93.290001       2.60     26        16            3.18             9.96            71           70.0     10.11       8.58            97.9             86.1        0.37         2.79      250
+          60          30    65.470001    10.34      92.879997       2.38     42        20            2.88            10.35            71           70.0      9.96       7.20            97.9             89.2        0.36         3.07      203
+          10           7    64.000000     9.19      92.169998       2.83    112        35            4.12             7.94            71           70.5      9.77       7.24            97.9             89.1        0.36         2.07      200
+          10          14    64.070000     9.17      91.830002       3.30    140        35            4.07             8.54            71           71.0      9.43       6.70            97.9             89.2        0.36         2.24      226
+          10          30    65.199997     8.91      91.620003       3.04    167        35            3.20             8.26            71           71.0      9.42       6.75            97.9             89.5        0.36         2.30      248
+           5           7    65.959999     8.79      90.790001       3.30    143        35            4.04             7.86            71           71.0      9.68       7.10            97.9             89.2        0.36         2.07      175
+           5          14    67.260002     8.62      90.839996       3.22    159        35            3.80             7.94            71           72.0      9.28       6.62            97.9             89.2        0.37         2.32      197
+           5          30    66.900002     8.39      90.739998       2.99    175        35            2.58             7.99            71           72.0      9.25       6.42            97.9             89.3        0.37         2.34      232
+mean wRHR variance over the 9 definitions: ours 88.7, paper 53.3; paper cHR variance 93.3

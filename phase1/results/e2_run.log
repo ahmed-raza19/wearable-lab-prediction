@@ -1,0 +1,67 @@
+
+== GLU: 66 visits, 16 participants
+  wVS RF (153 features)                      R=0.000  boot mean=0.058+/-0.119 p_bonf=1.000  (392s)
+  wVS Lasso lambda.min + OLS                 R=0.000  boot mean=0.014+/-0.077 p_bonf=1.000  (538s)
+  wVS Lasso lambda.1se + OLS                 R=0.000  boot mean=0.014+/-0.067 p_bonf=1.000  (544s)
+  wVS univariate: mean wRHR                  R=0.000  boot mean=0.000+/-0.000 p_bonf=1.000  (2s)
+  wVS univariate: mean wRTemp                R=0.000  boot mean=0.039+/-0.091 p_bonf=1.000  (2s)
+  wVS bivariate: wRHR + wRTemp               R=0.000  boot mean=0.025+/-0.085 p_bonf=1.000  (2s)
+  wVS multivariate: means + SDs              R=0.000  boot mean=0.034+/-0.097 p_bonf=1.000  (2s)
+  Snapshot vitals linear (cVS analogue)      R=0.000  boot mean=0.047+/-0.111 p_bonf=1.000  (2s)
+  Snapshot vitals RF (cVS analogue)          R=0.000  boot mean=0.061+/-0.126 p_bonf=1.000  (304s)
+
+== MEAN24: 92 visits, 16 participants
+  wVS RF (153 features)                      R=0.355  boot mean=0.254+/-0.189 p_bonf=1.000  (425s)
+  wVS Lasso lambda.min + OLS                 R=0.000  boot mean=0.093+/-0.183 p_bonf=1.000  (688s)
+  wVS Lasso lambda.1se + OLS                 R=0.000  boot mean=0.069+/-0.164 p_bonf=1.000  (628s)
+  wVS univariate: mean wRHR                  R=0.000  boot mean=0.002+/-0.013 p_bonf=1.000  (2s)
+  wVS univariate: mean wRTemp                R=0.000  boot mean=0.009+/-0.035 p_bonf=1.000  (2s)
+  wVS bivariate: wRHR + wRTemp               R=0.000  boot mean=0.001+/-0.015 p_bonf=1.000  (2s)
+  wVS multivariate: means + SDs              R=0.000  boot mean=0.003+/-0.030 p_bonf=1.000  (2s)
+  Snapshot vitals linear (cVS analogue)      R=0.000  boot mean=0.018+/-0.061 p_bonf=1.000  (2s)
+  Snapshot vitals RF (cVS analogue)          R=0.000  boot mean=0.023+/-0.073 p_bonf=1.000  (294s)
+
+== SD24: 92 visits, 16 participants
+  wVS RF (153 features)                      R=0.000  boot mean=0.027+/-0.080 p_bonf=1.000  (430s)
+  wVS Lasso lambda.min + OLS                 R=0.000  boot mean=0.002+/-0.021 p_bonf=1.000  (1271s)
+  wVS Lasso lambda.1se + OLS                 R=0.000  boot mean=0.003+/-0.025 p_bonf=1.000  (1263s)
+  wVS univariate: mean wRHR                  R=0.000  boot mean=0.010+/-0.038 p_bonf=1.000  (2s)
+  wVS univariate: mean wRTemp                R=0.000  boot mean=0.030+/-0.064 p_bonf=1.000  (2s)
+  wVS bivariate: wRHR + wRTemp               R=0.000  boot mean=0.048+/-0.100 p_bonf=1.000  (2s)
+  wVS multivariate: means + SDs              R=0.299  boot mean=0.186+/-0.159 p_bonf=1.000  (2s)
+  Snapshot vitals linear (cVS analogue)      R=0.000  boot mean=0.011+/-0.054 p_bonf=1.000  (2s)
+  Snapshot vitals RF (cVS analogue)          R=0.000  boot mean=0.001+/-0.011 p_bonf=1.000  (294s)
+
+== A1C: 96 visits, 16 participants
+  wVS RF (153 features)                      R=0.000  boot mean=0.075+/-0.139 p_bonf=1.000  (419s)
+  wVS Lasso lambda.min + OLS                 R=0.000  boot mean=0.017+/-0.075 p_bonf=1.000  (839s)
+  wVS Lasso lambda.1se + OLS                 R=0.000  boot mean=0.008+/-0.055 p_bonf=1.000  (852s)
+  wVS univariate: mean wRHR                  R=0.000  boot mean=0.023+/-0.053 p_bonf=1.000  (2s)
+  wVS univariate: mean wRTemp                R=0.000  boot mean=0.013+/-0.047 p_bonf=1.000  (2s)
+  wVS bivariate: wRHR + wRTemp               R=0.000  boot mean=0.002+/-0.017 p_bonf=1.000  (2s)
+  wVS multivariate: means + SDs              R=0.000  boot mean=0.020+/-0.061 p_bonf=1.000  (2s)
+  Snapshot vitals linear (cVS analogue)      R=0.000  boot mean=0.005+/-0.026 p_bonf=1.000  (2s)
+  Snapshot vitals RF (cVS analogue)          R=0.000  boot mean=0.020+/-0.068 p_bonf=1.000  (304s)
+
+                                      comparison  n_pairs  rf_better_in  median_mse_rf  median_mse_other  wilcoxon_W  p_value
+           wVS RF vs wVS Lasso lambda.min + OLS       64            34      50.963376         44.270675       874.0 0.266945
+           wVS RF vs wVS Lasso lambda.1se + OLS       64            32      50.963376         40.325621       940.0 0.503655
+wVS RF vs Snapshot vitals linear (cVS analogue)       64            38      50.963376         47.213627       857.0 0.221023
+    wVS RF vs Snapshot vitals RF (cVS analogue)       64            39      50.963376         59.237059       799.0 0.107030
+         wVS RF vs wVS bivariate: wRHR + wRTemp       64            36      50.963376         39.511860       853.0 0.211094
+
+ target                                 model  paper_R  paper_SD  paper_P  ours_R_mean  ours_SD  ours_R_point  ours_P_bonf
+   GLU                 wVS RF (153 features)    0.242     0.198    0.264        0.058    0.119           0.0          1.0
+   GLU     Snapshot vitals RF (cVS analogue)    0.000     0.000    1.000        0.061    0.126           0.0          1.0
+   GLU Snapshot vitals linear (cVS analogue)    0.042     0.054    1.000        0.047    0.111           0.0          1.0
+   A1C                 wVS RF (153 features)    0.257     0.178    0.264        0.075    0.139           0.0          1.0
+   A1C     Snapshot vitals RF (cVS analogue)    0.060     0.086    0.132        0.020    0.068           0.0          1.0
+   A1C Snapshot vitals linear (cVS analogue)    0.191     0.054    0.000        0.005    0.026           0.0          1.0
+
+  control         target     model  n_obs     R  pearson_r
+positive person_mean_hr        rf     96 0.728      0.690
+positive person_mean_hr lasso_1se     96 0.789      0.770
+positive        snap_hr        rf     86 0.293      0.243
+positive        snap_hr lasso_1se     86 0.000     -0.034
+negative   A1C_shuffled        rf     96 0.000     -0.577
+negative   A1C_shuffled lasso_1se     96 0.000     -0.962

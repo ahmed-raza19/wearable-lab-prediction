@@ -1,0 +1,32 @@
+GLU: 36 test visits from 11 participants
+MEAN24: 61 test visits from 15 participants
+SD24: 61 test visits from 15 participants
+target                         model     R  boot_mean  boot_sd  ci_low  ci_high  pct_var_explained  n_test  n_people
+   GLU                 Population RF 0.000      0.017    0.061   0.000    0.251              0.000      36        11
+   GLU                 Personal mean 0.820      0.813    0.059   0.662    0.899             67.314      36        11
+   GLU    Personal mean + wVS linear 0.816      0.809    0.059   0.659    0.894             66.614      36        11
+   GLU      Personal RF (ID feature) 0.566      0.555    0.104   0.318    0.704             32.033      36        11
+   GLU Mixed effects (wRHR + wRTemp) 0.815      0.811    0.052   0.683    0.893             66.504      36        11
+MEAN24                 Population RF 0.289      0.263    0.125   0.000    0.438              8.361      61        15
+MEAN24                 Personal mean 0.813      0.807    0.050   0.701    0.882             66.054      61        15
+MEAN24    Personal mean + wVS linear 0.808      0.803    0.051   0.694    0.879             65.359      61        15
+MEAN24      Personal RF (ID feature) 0.650      0.646    0.045   0.544    0.721             42.280      61        15
+MEAN24 Mixed effects (wRHR + wRTemp) 0.805      0.800    0.046   0.702    0.873             64.799      61        15
+  SD24                 Population RF 0.000      0.003    0.020   0.000    0.000              0.000      61        15
+  SD24                 Personal mean 0.421      0.386    0.199   0.000    0.654             17.709      61        15
+  SD24    Personal mean + wVS linear 0.395      0.360    0.213   0.000    0.657             15.594      61        15
+  SD24      Personal RF (ID feature) 0.227      0.199    0.134   0.000    0.406              5.150      61        15
+  SD24 Mixed effects (wRHR + wRTemp) 0.440      0.423    0.141   0.000    0.629             19.383      61        15
+target                                     comparison  n_people  better_in    W  p_value
+   GLU                 Personal mean vs Population RF        11          8 10.0   0.0420
+   GLU    Personal mean + wVS linear vs Population RF        11          8 10.0   0.0420
+   GLU      Personal RF (ID feature) vs Population RF        11          7 11.0   0.0537
+   GLU Mixed effects (wRHR + wRTemp) vs Population RF        11          8  8.0   0.0244
+MEAN24                 Personal mean vs Population RF        15         10 26.0   0.0554
+MEAN24    Personal mean + wVS linear vs Population RF        15         10 25.0   0.0479
+MEAN24      Personal RF (ID feature) vs Population RF        15         13  5.0   0.0006
+MEAN24 Mixed effects (wRHR + wRTemp) vs Population RF        15         10 26.0   0.0554
+  SD24                 Personal mean vs Population RF        15         10 36.0   0.1876
+  SD24    Personal mean + wVS linear vs Population RF        15         10 41.0   0.3028
+  SD24      Personal RF (ID feature) vs Population RF        15         10 34.0   0.1514
+  SD24 Mixed effects (wRHR + wRTemp) vs Population RF        15         10 32.0   0.1205

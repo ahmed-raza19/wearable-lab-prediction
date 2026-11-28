@@ -1,0 +1,29 @@
+                                                        0
+group                  glycaemic (GLU, A1C, MEAN24, SD24)
+R_point                                             0.308
+boot_mean                                           0.233
+boot_sd                                             0.201
+ci_low                                                  0
+ci_high                                             0.626
+p_raw                                                0.26
+n_boot                                                100
+n_obs                                                  65
+n_people                                               16
+penalties_most_chosen                      c1=0.7, c2=0.1
+n_nonzero_x                                           100
+target  loading
+   GLU      0.0
+   A1C      0.0
+MEAN24      1.0
+  SD24      0.0
+               feature  loading
+         lowAct_gsr_sd   -0.199
+                gsr_sd   -0.189
+      day_lowAct_hr_sd    0.163
+             day_hr_sd    0.161
+day_lowAct_st_kurtosis    0.157
+          night_gsr_sd   -0.156
+   night_lowAct_gsr_sd   -0.156
+       lowAct_gsr_mean   -0.151
+     day_lowAct_gsr_sd   -0.151
+              gsr_mean   -0.149

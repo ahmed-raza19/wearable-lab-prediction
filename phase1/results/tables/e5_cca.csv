@@ -1,0 +1,2 @@
+group,R_point,boot_mean,boot_sd,ci_low,ci_high,p_raw,n_boot,n_obs,n_people,penalties_most_chosen,n_nonzero_x
+"glycaemic (GLU, A1C, MEAN24, SD24)",0.3080360101725805,0.2326894579894132,0.20068458513420204,0,0.6260312448524492,0.26,100,65,16,"c1=0.7, c2=0.1",100

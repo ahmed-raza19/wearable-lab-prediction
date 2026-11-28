@@ -1,0 +1,7 @@
+control,target,model,n_obs,R,pearson_r
+positive,person_mean_hr,rf,96,0.7277267073064441,0.6903106601437404
+positive,person_mean_hr,lasso_1se,96,0.7890453312941387,0.7703625239660611
+positive,snap_hr,rf,86,0.2929805682937198,0.24315818941485973
+positive,snap_hr,lasso_1se,86,0.0,-0.03435880818780708
+negative,A1C_shuffled,rf,96,0.0,-0.5765837874069203
+negative,A1C_shuffled,lasso_1se,96,0.0,-0.9619022379865864
