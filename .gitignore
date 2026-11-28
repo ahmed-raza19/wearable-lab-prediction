@@ -1,0 +1,37 @@
+# ---------------------------------------------------------------- Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------- Data
+# Raw and processed data are downloaded and rebuilt by the scripts in phase1/src/data
+# (see phase1/README.md). They are large and are not redistributed here.
+phase1/data/
+
+# ---------------------------------------------------------------- LaTeX build output
+*.aux
+*.log
+!phase1/results/*.log
+*.out
+*.toc
+*.xdv
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# ---------------------------------------------------------------- Local-only folders and files
+# Course handouts from the instructor (not ours to publish)
+ML Project Context.pdf
+ML_Project_Description.pdf
+# Submission bundles (attached to GitHub Releases instead) and local backups
+submission/
+archive/
+
+# ---------------------------------------------------------------- OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
