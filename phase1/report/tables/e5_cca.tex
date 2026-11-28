@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering\small
+\caption{E5 -- Penalised CCA between the 153 wearable features and the four glycaemic targets (LOPOCV, penalties by inner LOPOCV), next to the paper's six lab groups (Fig.~3d source data, iPOP labs). $R$ = correlation of the held-out canonical variates; ours is the mean $\pm$ SD over 100 bootstrap replicates, and our $P$ is the share of replicates with $R\leq0$ (a single test, so no correction). Loadings are from a full-data fit with the most often chosen penalties (c1=0.7, c2=0.1).}
+\label{tab:e5}
+\begin{tabular}{lrr@{\hspace{2em}}lr}
+\toprule
+Lab group & $R$ (mean $\pm$ SD) & $P$ & Ours: loadings & \\
+\midrule
+Ours: glycaemic ($n$ = 65, 16 people) & 0.233 $\pm$ 0.201 & 0.260 & GLU & +0.00 \\
+Paper: Hepatic & 0.360 $\pm$ 0.059 & $<$0.001 & A1C & +0.00 \\
+Paper: Hematologic & 0.280 $\pm$ 0.066 & $<$0.001 & MEAN24 & +1.00 \\
+Paper: Metabolic & 0.199 $\pm$ 0.035 & $<$0.001 & SD24 & +0.00 \\
+Paper: Cardio & 0.148 $\pm$ 0.033 & $<$0.001 & \texttt{lowAct\_gsr\_sd} & -0.20 \\
+Paper: Immune & 0.114 $\pm$ 0.054 & 0.017 & \texttt{gsr\_sd} & -0.19 \\
+Paper: Electrolytes & 0.520 $\pm$ 0.040 & 0.099 & \texttt{day\_lowAct\_hr\_sd} & +0.16 \\
+ & &  & \texttt{day\_hr\_sd} & +0.16 \\
+ & &  & \texttt{day\_lowAct\_st\_kurtosis} & +0.16 \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize Loadings: first four rows are the targets, then the five largest feature loadings (100 non-zero).}
+\end{tabular}
+\end{table}

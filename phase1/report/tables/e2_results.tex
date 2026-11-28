@@ -1,0 +1,55 @@
+\begin{table}[p]
+\centering\small
+\caption{E2 -- Leave-one-person-out accuracy on BIG IDEAs (24-h window). $R$: point estimate of \cref{eq:R} on the original data. Boot.: mean $\pm$ SD of $R$ over 200 bootstrap replicates (the quantity the paper reports) and 95\% interval. $P$: share of replicates with $R=0$, Bonferroni-corrected over four targets. Best $R$ per target in bold.}
+\label{tab:e2}
+\begin{tabular}{lrrrr}
+\toprule
+Model & $R$ & Boot.\ mean $\pm$ SD & 95\% interval & $P$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{Fasting glucose (GLU)} ($n$ = 66 visits, 16 people)} \\
+\quad wVS random forest (153) & 0.000 & 0.058 $\pm$ 0.119 & [0.00, 0.29] & 1.000 \\
+\quad wVS Lasso $\lambda_{\min}$ + OLS & 0.000 & 0.014 $\pm$ 0.077 & [0.00, 0.16] & 1.000 \\
+\quad wVS Lasso $\lambda_{1se}$ + OLS & 0.000 & 0.014 $\pm$ 0.067 & [0.00, 0.15] & 1.000 \\
+\quad wVS univariate: wRHR & 0.000 & 0.000 $\pm$ 0.000 & [0.00, 0.00] & 1.000 \\
+\quad wVS univariate: wRTemp & 0.000 & 0.039 $\pm$ 0.091 & [0.00, 0.22] & 1.000 \\
+\quad wVS bivariate: wRHR + wRTemp & 0.000 & 0.025 $\pm$ 0.085 & [0.00, 0.19] & 1.000 \\
+\quad wVS multivariate: means + SDs & 0.000 & 0.034 $\pm$ 0.097 & [0.00, 0.23] & 1.000 \\
+\quad Snapshot vitals, linear (cVS analogue) & 0.000 & 0.047 $\pm$ 0.111 & [0.00, 0.26] & 1.000 \\
+\quad Snapshot vitals, RF (cVS analogue) & 0.000 & 0.061 $\pm$ 0.126 & [0.00, 0.31] & 1.000 \\
+\addlinespace
+\multicolumn{5}{l}{\textbf{HbA1c (A1C)} ($n$ = 96 visits, 16 people)} \\
+\quad wVS random forest (153) & 0.000 & 0.075 $\pm$ 0.139 & [0.00, 0.35] & 1.000 \\
+\quad wVS Lasso $\lambda_{\min}$ + OLS & 0.000 & 0.017 $\pm$ 0.075 & [0.00, 0.16] & 1.000 \\
+\quad wVS Lasso $\lambda_{1se}$ + OLS & 0.000 & 0.008 $\pm$ 0.055 & [0.00, 0.12] & 1.000 \\
+\quad wVS univariate: wRHR & 0.000 & 0.023 $\pm$ 0.053 & [0.00, 0.13] & 1.000 \\
+\quad wVS univariate: wRTemp & 0.000 & 0.013 $\pm$ 0.047 & [0.00, 0.11] & 1.000 \\
+\quad wVS bivariate: wRHR + wRTemp & 0.000 & 0.002 $\pm$ 0.017 & [0.00, 0.04] & 1.000 \\
+\quad wVS multivariate: means + SDs & 0.000 & 0.020 $\pm$ 0.061 & [0.00, 0.14] & 1.000 \\
+\quad Snapshot vitals, linear (cVS analogue) & 0.000 & 0.005 $\pm$ 0.026 & [0.00, 0.06] & 1.000 \\
+\quad Snapshot vitals, RF (cVS analogue) & 0.000 & 0.020 $\pm$ 0.068 & [0.00, 0.15] & 1.000 \\
+\addlinespace
+\multicolumn{5}{l}{\textbf{Mean glucose, 24 h} ($n$ = 92 visits, 16 people)} \\
+\quad wVS random forest (153) & \textbf{0.355} & 0.254 $\pm$ 0.189 & [0.00, 0.63] & 1.000 \\
+\quad wVS Lasso $\lambda_{\min}$ + OLS & 0.000 & 0.093 $\pm$ 0.183 & [0.00, 0.45] & 1.000 \\
+\quad wVS Lasso $\lambda_{1se}$ + OLS & 0.000 & 0.069 $\pm$ 0.164 & [0.00, 0.39] & 1.000 \\
+\quad wVS univariate: wRHR & 0.000 & 0.002 $\pm$ 0.013 & [0.00, 0.03] & 1.000 \\
+\quad wVS univariate: wRTemp & 0.000 & 0.009 $\pm$ 0.035 & [0.00, 0.08] & 1.000 \\
+\quad wVS bivariate: wRHR + wRTemp & 0.000 & 0.001 $\pm$ 0.015 & [0.00, 0.03] & 1.000 \\
+\quad wVS multivariate: means + SDs & 0.000 & 0.003 $\pm$ 0.030 & [0.00, 0.06] & 1.000 \\
+\quad Snapshot vitals, linear (cVS analogue) & 0.000 & 0.018 $\pm$ 0.061 & [0.00, 0.14] & 1.000 \\
+\quad Snapshot vitals, RF (cVS analogue) & 0.000 & 0.023 $\pm$ 0.073 & [0.00, 0.17] & 1.000 \\
+\addlinespace
+\multicolumn{5}{l}{\textbf{Glucose SD, 24 h} ($n$ = 92 visits, 16 people)} \\
+\quad wVS random forest (153) & 0.000 & 0.027 $\pm$ 0.080 & [0.00, 0.18] & 1.000 \\
+\quad wVS Lasso $\lambda_{\min}$ + OLS & 0.000 & 0.002 $\pm$ 0.021 & [0.00, 0.04] & 1.000 \\
+\quad wVS Lasso $\lambda_{1se}$ + OLS & 0.000 & 0.003 $\pm$ 0.025 & [0.00, 0.05] & 1.000 \\
+\quad wVS univariate: wRHR & 0.000 & 0.010 $\pm$ 0.038 & [0.00, 0.08] & 1.000 \\
+\quad wVS univariate: wRTemp & 0.000 & 0.030 $\pm$ 0.064 & [0.00, 0.16] & 1.000 \\
+\quad wVS bivariate: wRHR + wRTemp & 0.000 & 0.048 $\pm$ 0.100 & [0.00, 0.24] & 1.000 \\
+\quad wVS multivariate: means + SDs & \textbf{0.299} & 0.186 $\pm$ 0.159 & [0.00, 0.50] & 1.000 \\
+\quad Snapshot vitals, linear (cVS analogue) & 0.000 & 0.011 $\pm$ 0.054 & [0.00, 0.12] & 1.000 \\
+\quad Snapshot vitals, RF (cVS analogue) & 0.000 & 0.001 $\pm$ 0.011 & [0.00, 0.02] & 1.000 \\
+\addlinespace
+\bottomrule
+\end{tabular}
+\end{table}

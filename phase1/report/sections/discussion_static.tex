@@ -1,0 +1,62 @@
+\subsection{Implementation challenges}
+\begin{itemize}
+\item \textbf{Private labels.} The biggest obstacle was that the paper's targets are not public. Establishing this
+took real work. We read the data statement and the authors' README, then listed every member of the 20.4\,GB
+archive by reading tar headers over HTTP instead of downloading it. Only then could we decide to combine the
+original watch data (E1) with a substitute labelled dataset (E2--E5).
+\item \textbf{Data volume on a laptop.} The two datasets total about 25\,GB of raw files, against about 25\,GB of
+free disk. We wrote streaming downloaders that fetch one file at a time (byte ranges inside the remote tar;
+parallel ranges of the zip), reduce it to minutes and delete it. PhysioNet throttles parallel connections, so we
+used its AWS mirror and verified with published SHA-256 checksums that the files we use are identical to the
+current version.
+\item \textbf{Undocumented details.} The paper does not define ``high activity'', the day/night boundary or the
+P-value rule. We took day/night from a comment in the authors' code. We inferred the P-value rule from the
+source data, where every P-value is a multiple of $44/1000$. The activity threshold is our own choice
+(\cref{sec:prep}).
+\item \textbf{Missing signals.} The public Basis files have no step counts, and the E4 has no step counter, so
+both needed step proxies (\cref{sec:prep}). Resting heart rate, a central quantity in the paper, depends on
+them.
+\item \textbf{Re-implementing R defaults.} \texttt{glmnet}'s grouped cross-validation and $\lambda_{1se}$ rule,
+the OLS refit after Lasso selection, and \texttt{randomForest}'s defaults had to be re-created in scikit-learn.
+They are not available out of the box.
+\item \textbf{Compute.} The paper's bootstrap reruns the whole leave-one-person-out training for every replicate.
+We ran 100--200 replicates instead of 1,000 (\cref{sec:setup}).
+\end{itemize}
+
+\subsection{Limitations and threats to validity}
+\begin{itemize}
+\item \textbf{Different targets.} Except for the E1 resting-HR analysis, our numbers come from different people,
+devices and targets. CGM interstitial glucose is not serum glucose. HbA1c has one value per person, so with 16
+people the A1C model effectively learns 16 data points. Only the \emph{direction} of each comparison with the
+paper is meaningful.
+\item \textbf{Small sample.} Sixteen participants and about one week of data each make every estimate noisy, as
+the wide bootstrap intervals show. The paper itself flags its own 54-person cohort as small.
+\item \textbf{Snapshot vitals are not clinic vitals.} They come from the same wrist sensor, often measured while
+the participant was still asleep at 06:55. They test ``one 5-minute reading vs.\ 24 hours of data'', not
+``clinic equipment vs.\ a watch''.
+\item \textbf{Short windows only.} The paper's 1-week, 1-month and all-data windows cannot be reproduced with
+8--10 days of data.
+\item \textbf{Step proxies.} Errors in the proxies propagate into resting HR and into every activity-stratified
+feature.
+\item \textbf{Pseudo-visits in E1.} These are not clinic days, so the comparison with cHR uses the paper's own
+numbers rather than paired measurements.
+\end{itemize}
+
+\subsection{Possible directions for Phase 2}
+Each of the following builds directly on gaps found in Phase~1.
+\begin{enumerate}
+\item \textbf{Hybrid personalised models.} Combine the personal baseline that dominates E4 with population-level
+wearable features, for example a mixed-effects random forest, or population models with a personal offset
+updated online. The goal is to beat the personal mean when only a few earlier visits are available.
+\item \textbf{Robustness to missing wear time and to the step proxy.} Inject realistic gaps (non-wear, low
+battery) and step-count noise, and measure how the 153-feature models degrade. Then test imputation or
+missingness-aware models. The paper never studies this, yet real wearable data is full of gaps.
+\item \textbf{Window weighting.} Replace the fixed windows (E3, paper Fig.~4a) with exponentially time-weighted
+features, or learn the window length per lab. The paper itself suggests ``down-weighting observations that are
+distant from the clinical visit''.
+\item \textbf{Explainability.} Use SHAP or permutation importance with grouped (per-signal) importance and
+stability across folds. This would check whether the paper's claim that EDA drives haematology predictions holds
+on new data.
+\item \textbf{Richer features.} Add heart-rate variability from the E4 inter-beat intervals and circadian
+features (amplitude, phase), which the 153-feature schema ignores.
+\end{enumerate}

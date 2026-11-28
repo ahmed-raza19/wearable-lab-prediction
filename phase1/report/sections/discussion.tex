@@ -1,0 +1,52 @@
+% Discussion and conclusion. The static parts (challenges, limitations, Phase 2) are in discussion_static.tex.
+
+\subsection{What worked and what did not}
+\paragraph{What worked.}
+\begin{itemize}
+\item \textbf{The resting-heart-rate analysis on the paper's own watch data (E1).} Three of the paper's
+observations reappear: the circadian pattern of wRHR and skin temperature, the effect of the resting definition,
+and lower variance with longer monitoring.
+\item \textbf{A faithful, checked pipeline.} The 153 features carry the paper's exact names and subsets. The Lasso
+reproduces \texttt{glmnet}'s grouped cross-validation, $\lambda_{1se}$ rule and OLS refit. Evaluation uses the
+paper's $R$ statistic, bootstrap and $P$-value rule. Positive and negative controls (\cref{tab:e2controls}) show
+that the pipeline finds a signal when there is one and reports $R=0$ when there is none.
+\item \textbf{Personalisation (E4).} The paper's last claim is the most robust result on new data: a person's own
+history predicts their next glucose value far better than any population model.
+\end{itemize}
+
+\paragraph{What did not work.}
+\begin{itemize}
+\item \textbf{Population lab prediction.} No wearable model predicted fasting glucose, HbA1c or glucose variability
+for an unseen person better than the mean. The best case, 24-hour mean glucose with the random forest ($R=0.355$),
+was not stable under the bootstrap. For the two labs both studies share, this agrees with the paper, where glucose
+and HbA1c were also not significant. The paper's significant labs (blood counts) could not be tested.
+\item \textbf{Model rankings.} With every model near zero we could not confirm that random forests beat the Lasso or
+that continuous wearable data beat a single vital-sign snapshot.
+\item \textbf{Pooled wRHR variance.} On the public Basis files, pooled wRHR variance is as large as the paper's
+clinic heart-rate variance, not smaller. Splitting it shows why: it is almost entirely between-person variance.
+The within-person variability is small, which is the property the paper's argument relies on.
+\item \textbf{Window length.} With at most 10 days per person we could not test the paper's 1-day vs.\ 1-month
+contrast. Between 1 day and all prior data, accuracy did not change beyond the bootstrap noise. The one trend in
+the paper's direction (fasting glucose: 3 days best, all data worst) is not significant.
+\item \textbf{CCA on a lab group.} The glycaemic CCA reached a correlation similar to the paper's Metabolic group,
+but not a significant one. The penalty kept only one target, so it adds little beyond predicting mean glucose.
+\end{itemize}
+
+\input{sections/discussion_static}
+
+\subsection{Conclusion}
+We re-implemented the full methodology of Dunn \textit{et al.}~\cite{dunn2021} in Python: per-minute processing,
+153 digital-biomarker features, random forest, Lasso with OLS refit, linear baselines, penalised CCA,
+leave-one-person-out evaluation with the paper's bootstrap $R$, and personalised models. Because the paper's labs
+are private, we ran it on the paper's own public watch data and on a public substitute dataset from the same lab.
+\begin{itemize}
+\item \textbf{Reproduced on the same data:} the resting-heart-rate findings about circadian rhythm, resting
+definitions and monitoring length.
+\item \textbf{Not reproduced:} the pooled variance comparison with clinic heart rate. Its underlying mechanism, low
+within-person variability, is supported.
+\item \textbf{Substitute data:} wearables did not predict glucose-related targets for new people, matching the
+paper's own non-significant results for glucose and HbA1c. Personal baselines were by far the strongest
+predictors, matching the paper's personalisation result.
+\end{itemize}
+The main lesson for Phase~2 is that, with few people, between-person differences dominate. Methods that combine a
+personal baseline with wearable data are the most promising direction.

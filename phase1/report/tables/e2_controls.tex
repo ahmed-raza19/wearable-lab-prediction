@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering\small
+\caption{E2 -- Pipeline controls: the same LOPOCV code and 153 features, applied to targets whose answer is known. Positive controls are functions of the wearable signal, so a working pipeline must find them. The negative control has no link to the features. Pearson $r$ is shown to illustrate why the paper uses \cref{eq:R}: with leave-one-person-out, a target with no signal gives a strongly \emph{negative} $r$.}
+\label{tab:e2controls}
+\begin{tabular}{lllrrr}
+\toprule
+Control & Target & Model & Visits & $R$ & Pearson $r$ \\
+\midrule
+positive ($R>0$) & Person's mean heart rate (all their data) & Random forest (153) & 96 & 0.728 & 0.690 \\
+positive ($R>0$) & Person's mean heart rate (all their data) & Lasso $\lambda_{1se}$ + OLS & 96 & 0.789 & 0.770 \\
+positive ($R>0$) & Snapshot HR before the visit & Random forest (153) & 86 & 0.293 & 0.243 \\
+positive ($R>0$) & Snapshot HR before the visit & Lasso $\lambda_{1se}$ + OLS & 86 & 0.000 & -0.034 \\
+negative ($R=0$) & HbA1c, shuffled across visits & Random forest (153) & 96 & 0.000 & -0.577 \\
+negative ($R=0$) & HbA1c, shuffled across visits & Lasso $\lambda_{1se}$ + OLS & 96 & 0.000 & -0.962 \\
+\bottomrule
+\end{tabular}
+\end{table}

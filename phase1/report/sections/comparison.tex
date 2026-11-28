@@ -1,0 +1,82 @@
+% Comparison section: paper claims vs. our results, and the reasons for the differences.
+
+Only E1 uses the paper's own data, so only E1 can be compared number for number. E2--E5 use a different cohort,
+device and set of targets (\cref{sec:data}). For those we compare the \emph{direction} of each finding: does the
+same model ranking, trend or significance pattern appear? \Cref{tab:claims} lists every claim we tested.
+\Cref{tab:vspaper} puts side by side the two labs that both studies measure, fasting glucose and HbA1c.
+
+\begin{table}[p]
+\centering\small
+\caption{Claim-by-claim comparison. \emph{Paper}: numbers from the paper's text or source data. \emph{Ours}: this
+reproduction. Verdicts: \textbf{reproduced} (same direction and similar size), \textbf{partly}, \textbf{not
+reproduced}, \textbf{consistent} (both studies find no significant effect), \textbf{not testable} (no public data).}
+\label{tab:claims}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.7cm}}
+\toprule
+Paper claim & Paper & Ours & Verdict \\
+\midrule
+\multicolumn{4}{l}{\textit{E1 -- resting heart rate and temperature (same Basis data)}} \\
+wRHR follows a daily rhythm & Lowest at night / early morning (Fig.~1d) & Lowest 64.7\,bpm at 05:00, highest 72.1\,bpm at 20:00 & Reproduced \\
+Looser or shorter resting definitions give higher wRHR & Higher median with 5-min or $<$50-step windows & $+5.2$\,bpm daytime with $<$50 steps; 5-min medians 1--2\,bpm above 10-min & Reproduced \\
+Longer monitoring lowers wRHR variance & SD falls from 1 week to 1 month (Fig.~1e) & Within-person SD 3.5 $\to$ 3.1 (10-min) and 3.7 $\to$ 2.4 (5-min) & Reproduced \\
+wRHR level matches cHR & Medians 70.5--72 vs.\ cHR 71\,bpm & Medians 64.6--67.6\,bpm (no cHR available) & Partly: 5\,bpm lower \\
+wRHR varies less than cHR & Mean variance 53.2 vs.\ 93.2 & Pooled 105.4; within-person 11.9; between-person 101.1 & Not reproduced (pooled); mechanism supported \\
+Skin temperature is far more variable than oral temperature & wRTemp SD 2.1--3.1\,\textdegree F vs.\ oral 0.35--0.37 & wRTemp SD 2.6--3.3\,\textdegree F; median 90.7--92.3 vs.\ 89.1--89.5 & Reproduced (spread) \\
+\addlinespace
+\multicolumn{4}{l}{\textit{E2 -- lab prediction (substitute data: BIG IDEAs)}} \\
+Wearables predict blood-count labs (HCT, RBC, HGB, PLT) & $R=0.24$--0.46 & No blood counts in public data & Not testable \\
+Fasting glucose and HbA1c from wVS & $R=0.242$, $0.257$; $P=0.264$ (n.s.) & $R=0.058$, $0.075$ (boot.); $P=1$ & Consistent \\
+Random forest beats Lasso & Better for most labs & No difference; Wilcoxon $P=0.27$, 0.50 & Not reproduced \\
+wVS beats cVS (37 of 44 labs) & HbA1c cVS linear $R=0.191$, $P<0.001$ & Snapshot vitals: $R\approx0$; Wilcoxon $P=0.11$, 0.22 & Not reproduced \\
+EDA features are the strongest predictors & For HCT, HGB, RBC & EDA leads for mean glucose; skin temperature for fasting glucose & Partly \\
+Top-5 random-forest features for glucose and HbA1c & Suppl.\ Table~2b & 1 of 10 shared (\texttt{lowAct\_sk\_mean}) & Partly \\
+\addlinespace
+\multicolumn{4}{l}{\textit{E3 -- monitoring-window length}} \\
+Shorter windows predict better & Haematology $R=0.411$ with 1 day, 0 with 1 month (Fig.~4a) & No consistent effect across 1, 3, 5 days and all prior data. Fasting glucose RF 0.30 (3 days) vs.\ 0.18 (all prior), within the bootstrap SD of about 0.2; other targets flat & Not reproduced; 1 month not testable \\
+\addlinespace
+\multicolumn{4}{l}{\textit{E5 -- penalised CCA on a lab group}} \\
+Groups of related labs are predictable together & Metabolic $R=0.199\pm0.035$, $P<0.001$ (six groups, 0.11--0.52) & Glycaemic group $R=0.233\pm0.201$, $P=0.26$; reduces to mean glucose & Partly: similar size, n.s. \\
+\addlinespace
+\multicolumn{4}{l}{\textit{E4 -- personalisation}} \\
+Personalised models beat population models & 43\% more variance explained on average & Fasting glucose 67\% vs.\ 0\%; mean glucose 66\% vs.\ 8\%; glucose SD 18--19\% vs.\ 0\% (n.s.). The wearable adds nothing to the personal mean & Reproduced (larger) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\input{tables/e2_vs_paper}
+
+\subsection{Reasons for the differences}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Different people and targets (E2--E5).} BIG IDEAs has 16 pre-diabetic or healthy adults followed for
+about 10 days. The paper has 54 iPOP participants followed for years, with 44 serum labs. CGM interstitial glucose
+averaged over a day is a different quantity from a fasting serum lab. The paper's best labs (blood counts) do not
+exist in the public data, so its positive results cannot be tested.
+\item \textbf{Sample size and power.} Most target variance is between people (78--100\%). A leave-one-person-out
+model has to learn person-level differences from 15 training people, against 53 in the paper. With so little
+data, every model regresses to the mean, and differences between models, which the paper detects with many labs
+and people, vanish in noise (Wilcoxon $P\geq0.11$).
+\item \textbf{Different device.} The Empatica E4 measures EDA and temperature at 4\,Hz and in \textdegree C, has no
+step counter and was worn for days, not months. Its signals feed the same 153 feature names, but the
+distributions differ. For example, our step proxy decides which minutes are ``resting'' and ``high activity'' and
+therefore changes most of the features.
+\item \textbf{No clinic vitals.} Our ``cVS'' models use a 5-minute wrist reading before 07:00, often while the
+participant is still asleep. They cannot reproduce the paper's significant clinic-vital model for HbA1c, which
+uses clinic equipment and many visits per person.
+\item \textbf{E1 resting heart rate.}
+\begin{itemize}
+\item \textbf{Different files.} The public watch files are not linked to iPOP IDs and cover fewer days (118 vs.\
+343), so the people and periods may differ from those behind Fig.~1.
+\item \textbf{Pseudo-visits.} We place pseudo-visits every 30 days. The paper's visits are real clinic mornings,
+which may come with travel, a light activity load and fasting before 07:00--09:00, and plausibly a higher HR.
+Our check with active mornings only rules out sleep as the explanation for the 5\,bpm gap, but not the other
+factors.
+\item \textbf{Step proxy.} Our step proxy may label as resting some minutes that a real step counter would mark as
+light activity, or the other way round. This shifts both the level and the spread of wRHR.
+\item \textbf{Spread between people.} Our pooled variance is driven by the spread between people (SD of person
+means 8.3--9.3\,bpm). The paper's pooled SD of 6.4--7.2\,bpm implies a more homogeneous set of visits.
+\end{itemize}
+\item \textbf{Fewer bootstrap replicates.} With 200 replicates and four targets, the Bonferroni $P$ moves in steps
+of 0.02, against 0.044 in the paper (44 labs, 1,000 replicates). That is fine for our results, where every $P$ is
+1. It would matter only if $P$ were close to 0.05.
+\end{enumerate}

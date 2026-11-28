@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering\small
+\caption{Comparison with the paper for the two labs present in both studies. Paper: Fig.~3a source data (bootstrap mean $R$ $\pm$ SD and Bonferroni $P$ over 44 labs, iPOP cohort, clinic vitals for cVS). Ours: BIG IDEAs, snapshot vitals in place of clinic vitals, Bonferroni over 4 targets. Different data -- compare direction and size, not exact values.}
+\label{tab:vspaper}
+\begin{tabular}{llrrrr}
+\toprule
+Lab & Model & Paper $R$ & Paper $P$ & Ours $R$ (boot.) & Ours $P$ \\
+\midrule
+GLU & wVS random forest & 0.242 $\pm$ 0.198 & 0.264 & 0.058 $\pm$ 0.119 & 1.000 \\
+GLU & cVS random forest & 0.000 $\pm$ 0.000 & 1.000 & 0.061 $\pm$ 0.126 & 1.000 \\
+GLU & cVS bivariate linear & 0.042 $\pm$ 0.054 & 1.000 & 0.047 $\pm$ 0.111 & 1.000 \\
+A1C & wVS random forest & 0.257 $\pm$ 0.178 & 0.264 & 0.075 $\pm$ 0.139 & 1.000 \\
+A1C & cVS random forest & 0.060 $\pm$ 0.086 & 0.132 & 0.020 $\pm$ 0.068 & 1.000 \\
+A1C & cVS bivariate linear & 0.191 $\pm$ 0.054 & $<$0.001 & 0.005 $\pm$ 0.026 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}

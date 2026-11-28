@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering\small
+\caption{E2 -- Top-5 random-forest features (mean impurity importance over LOPOCV folds) for the two targets shared with the paper, next to the paper's top-5 (Suppl.\ Table~2b). The last column shows the features the Lasso ($\lambda_{1se}$) selected most often across the 16 folds.}
+\label{tab:e2features}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rlll}
+\toprule
+Rank & Ours: random forest & Paper: random forest & Ours: Lasso (folds selected) \\
+\midrule
+\multicolumn{4}{l}{\textbf{Fasting glucose (GLU)}} \\
+1 & \texttt{lowAct\_sk\_mean}$^\ast$ & \texttt{hr\_kurtosis} & lowAct\_gsr\_sd (2) \\
+2 & \texttt{day\_sk\_median} & \texttt{night\_highAct\_hr\_median} & lowAct\_sk\_sd (2) \\
+3 & \texttt{sk\_mean} & \texttt{lowAct\_st\_sd} & lowAct\_sk\_kurtosis (2) \\
+4 & \texttt{day\_lowAct\_sk\_median} & \texttt{lowAct\_sk\_mean} & st\_sd (1) \\
+5 & \texttt{day\_sk\_mean} & \texttt{day\_highAct\_hr\_median} & sk\_sd (1) \\
+\multicolumn{4}{l}{\textbf{HbA1c (A1C)}} \\
+1 & \texttt{day\_lowAct\_hr\_sd} & \texttt{sk\_mean} & -- \\
+2 & \texttt{night\_highAct\_sk\_mean} & \texttt{lowAct\_st\_kurtosis} & -- \\
+3 & \texttt{night\_highAct\_sk\_median} & \texttt{hr\_kurtosis} & -- \\
+4 & \texttt{day\_hr\_sd} & \texttt{rhr\_kurtosis} & -- \\
+5 & \texttt{night\_lowAct\_gsr\_sd} & \texttt{sk\_sd} & -- \\
+\bottomrule
+\multicolumn{4}{l}{\footnotesize $^\ast$ also in the paper's top 5 for the same lab.}
+\end{tabular}
+\end{table}

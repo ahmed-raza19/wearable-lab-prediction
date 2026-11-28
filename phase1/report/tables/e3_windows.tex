@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering\small
+\caption{E3 -- $R$ (bootstrap mean over 100 replicates) when the 153 features are computed on windows of different length. Same visits for every window (visits with $\geq$5 days of earlier data, 15 people). Bold: highest value in the row. Differences between windows are at most 0.13, smaller than the bootstrap SD of the windows compared (0.05--0.24). No $R$ is significant (smallest raw $P$ = 0.26, before correction).}
+\label{tab:e3}
+\begin{tabular}{llrrrrr}
+\toprule
+Target & Model & 1 day & 3 days & 5 days & all prior & $n$ \\
+\midrule
+GLU & Random forest & 0.217 & \textbf{0.303} & 0.206 & 0.177 & 33 \\
+GLU & Lasso $\lambda_{1se}$ + OLS & \textbf{0.025} & 0.017 & 0.023 & 0.015 & 33 \\
+A1C & Random forest & 0.029 & 0.036 & 0.042 & \textbf{0.068} & 42 \\
+A1C & Lasso $\lambda_{1se}$ + OLS & \textbf{0.027} & 0.016 & 0.011 & 0.012 & 42 \\
+MEAN24 & Random forest & 0.240 & 0.224 & \textbf{0.244} & 0.239 & 42 \\
+MEAN24 & Lasso $\lambda_{1se}$ + OLS & 0.041 & \textbf{0.131} & 0.079 & 0.019 & 42 \\
+SD24 & Random forest & 0.048 & 0.030 & \textbf{0.068} & 0.035 & 42 \\
+SD24 & Lasso $\lambda_{1se}$ + OLS & 0.024 & \textbf{0.025} & 0.010 & 0.013 & 42 \\
+\bottomrule
+\end{tabular}
+\end{table}
