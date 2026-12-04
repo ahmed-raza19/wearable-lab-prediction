@@ -16,7 +16,7 @@ Semester project for **AI3002 Machine Learning**: a Python reproduction and exte
 | Phase | Goal | Status | Where |
 |---|---|---|---|
 | **Phase 1** | Re-implement the paper's method and compare our results with the published ones | Complete (report dated 19 Nov 2026) | [`phase1/`](phase1/) · report in [Releases](../../releases/tag/v1.0-phase1) |
-| **Phase 2** | Propose, implement and evaluate an extension; write a 6-page conference-style paper | In progress | [`phase2/`](phase2/) |
+| **Phase 2** | Few-day personal calibration: how many days of personal glucose data a wristband model needs, and whether the wristband adds anything on top (IEEE-style paper) | Complete | [`phase2/`](phase2/) · paper in [`phase2/paper/`](phase2/paper/) |
 
 ## Repository structure
 
@@ -30,7 +30,12 @@ Semester project for **AI3002 Machine Learning**: a Python reproduction and exte
 │   ├── results/                every table (CSV) and figure (PNG) reported, plus run logs
 │   ├── paper_reported/         the paper's published source data, used for comparison
 │   └── report/                 LaTeX source of the Phase 1 report
-├── phase2/                     Phase 2 material (prior work on the dataset so far)
+├── phase2/                     Phase 2: research contribution
+│   ├── README.md               research questions, results summary and exact commands
+│   ├── p2/                     experiment and figure code (reuses phase1/src)
+│   ├── results/                predictions, results, comparisons and figures
+│   ├── paper/                  IEEE conference paper (LaTeX)
+│   └── prior_work_bigideas.*   survey of published work on the same dataset
 ├── LICENSE                     MIT (code); third-party data keeps its own terms
 └── README.md                   this file
 ```
@@ -50,6 +55,10 @@ The paper's clinical lab results are private, so we ran the watch-only analysis 
 | E5 penalised CCA on a lab group | R = 0.23, not significant | Metabolic group R = 0.20 | partly |
 
 Full details, figures and the claim-by-claim comparison are in the Phase 1 report (attached to the [v1.0-phase1 release](../../releases/tag/v1.0-phase1)).
+
+## Phase 2 in brief
+
+Phase 1 showed that the paper's population model cannot predict glucose for a new person, but a person's own history can. Phase 2 measures how much personal data is needed: a person wears a glucose monitor for the first 1–3 days, then only the wristband. Three calibration days cut the error of the paper's population model by 42 % (fasting glucose), 38 % (daily mean glucose) and 24 % (daily glucose spread). An empirical-Bayes shrunk baseline helps when only one day is available, and day-to-day wristband changes add little, with electrodermal activity as the only useful signal. Details in [`phase2/README.md`](phase2/README.md).
 
 ## Quick start
 
