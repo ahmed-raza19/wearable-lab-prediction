@@ -30,13 +30,12 @@ Dunn \textit{et al.} showed that smartwatch data can predict some clinical lab v
 person work much better than models fitted to a whole population. Their personalised models, however, needed years of
 clinic visits and did not use the watch. When we reproduced the paper on the public BIG IDEAs dataset (16 adults,
 8--10 days each), the population approach failed for glucose: a random forest on 153 wristband features did no better
-than the cohort average. Here we ask a more practical question. If a person wears a glucose monitor only for the first
-one to three days, how well can we then predict their fasting glucose and the mean and spread of their daily glucose,
-and does the wristband add anything once their personal level is known? We compare the paper's population model with
-a personal mean, an empirical-Bayes shrunk mean, a mixed-effects model and a new within-person wearable model, all
-scored on the same later days. Three days of calibration cut the error of the population model by 42\% for fasting
-glucose (20.3 to 11.7\,mg/dL), 38\% for daily mean glucose and 24\% for daily glucose spread. The bootstrap interval
-of the gain excluded zero for all three targets. Shrinking the personal mean helped a little after one day but not
+than the cohort average. Here we ask a more practical question. If a person wears a glucose monitor for only the first
+one to three days, how well can we predict their daily glucose afterwards, and does the wristband add anything once
+their personal level is known? We compare the paper's population model with a personal mean, an empirical-Bayes shrunk
+mean, a mixed-effects model and a new within-person wearable model, all scored on the same later days. Three days of
+calibration cut the error of the population model by 42\% for fasting glucose (20.3 to 11.7\,mg/dL), 38\% for daily
+mean glucose and 24\% for daily glucose spread, and the bootstrap interval of each gain excluded zero. Shrinking the personal mean helped a little after one day but not
 after three. The wearable model gave no reliable gain, and only electrodermal activity carried a weak signal. For
 glucose, a few days of personal data matter more than extra sensor features.
 \end{abstract}
@@ -219,7 +218,10 @@ four visits are tested (\cref{tab:data}); all 16 can serve as training people.
 
 \textbf{Metrics.} We report the root mean squared error (RMSE, mg/dL) and, for comparison with the base paper, its
 statistic $R=\sqrt{1-\mathrm{RSS}_{\text{model}}/\mathrm{RSS}_{\text{mean}}}$, set to 0 when a model is worse than
-predicting the population mean.
+predicting the population mean. RMSE is in mg/dL, so an error can be judged directly, and it punishes large misses,
+which are the costly ones for glucose. $R$ lets us set our numbers next to the paper's. The baselines follow the same
+logic: the population forest and the mixed-effects model are the paper's own model types, and the personal mean is
+the simplest thing a calibrated model has to beat.
 
 \textbf{Statistics.} Days of the same person are not independent, so we resample \emph{people} (1,000 bootstrap
 replicates) to get 95\% intervals for RMSE and for RMSE differences between two models. We also run paired Wilcoxon
@@ -315,7 +317,7 @@ glucose at $k=2$ and glucose SD at $k=1$, both on the shrunk mean) again showed 
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{p2_per_person.png}
+\includegraphics[width=0.85\columnwidth]{p2_per_person.png}
 \caption{Per-person test RMSE of the base paper's population forest ($x$) and of the 3-day personal mean ($y$).
 Points below the dashed line are people for whom calibration helped.}
 \label{fig:perperson}
