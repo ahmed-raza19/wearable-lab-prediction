@@ -27,20 +27,21 @@ Instructor: Ahmad Raza}}
 \maketitle
 
 \begin{abstract}
-Dunn \textit{et al.} showed that models fitted to one person predict clinical lab values far better than population
-models, but their personal models needed more than 50 clinic visits and did not use the smartwatch. When we reproduced
-the paper on public data, its population random forest could not predict glucose for new people. We ask a practical
-question: if a person wears a continuous glucose monitor (CGM) for only the first $k$ days, how well can their daily
-glucose then be predicted from a wristband, how many days are needed, and is this worth more than one HbA1c test? We
-propose an empirical-Bayes shrunk personal mean, optionally centred on a prior from HbA1c, show in closed form that a
-personal estimate beats a population model after $\sigma^2/\tau^2$ days, and compare it with the base paper's
-population forest, a linear mixed model, a mixed-effects random forest (MERF), and models of within-person changes in
-wearable and diet features. Every model is tested on the same later days of people it was not trained on, in two public
-cohorts: BIG IDEAs (16 adults) and CGMacros (45 adults, including type 2 diabetes). On CGMacros the base paper's model
-did worse than the population mean, while five calibration days cut its error by 43--60\% for fasting glucose, 24-hour
-mean glucose and glucose variability (Holm-adjusted $P\le0.002$), and one day was enough for mean glucose. Three CGM
-days beat an HbA1c test for mean glucose and variability, but not for fasting glucose. The shrunk mean was as accurate
-as MERF, and wearable and diet features gave no reliable gain.
+Dunn \textit{et al.} found that models fitted to a single person predict clinical lab values much better than
+population models. Their personal models, however, were built from more than 50 clinic visits per person and did not
+use the smartwatch at all. In our reproduction on public data, the paper's population random forest could not predict
+glucose for people outside the training set. In this paper we look at a more practical setting. Suppose a person wears
+a continuous glucose monitor (CGM) only for the first $k$ days. How well can their daily glucose be predicted after that
+from a wristband, how many CGM days does this take, and is it worth more than one HbA1c test? We use an empirical-Bayes
+shrunk personal mean, which can also be centred on a prior from HbA1c, and show in closed form that a personal estimate
+overtakes a population model after $\sigma^2/\tau^2$ days. We compare it with the base paper's population forest, a
+linear mixed model, a mixed-effects random forest (MERF), and models of within-person changes in wearable and diet
+features. All models are scored on the same later days of people they were not trained on, in two public cohorts: BIG
+IDEAs (16 adults) and CGMacros (45 adults, some with type 2 diabetes). On CGMacros the base paper's model was worse
+than simply predicting the population mean. Five calibration days reduced its error by 43--60\% for fasting glucose,
+24-hour mean glucose and glucose variability (Holm-adjusted $P\le0.002$), and for mean glucose one day was already
+enough. Three CGM days beat an HbA1c test for mean glucose and variability, but not for fasting glucose. The shrunk mean
+was as accurate as MERF, and wearable and diet features did not give a reliable improvement.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -49,80 +50,82 @@ wearable sensors, personalised models, continuous glucose monitoring, empirical 
 
 %=====================================================================================================
 \section{Introduction}
-Blood tests are the standard way to check metabolic health, but they need a clinic visit, so most people have them once
-or twice a year. Wearables measure the body all day. Dunn \textit{et al.}~\cite{dunn2021} asked whether the heart rate,
-skin temperature, electrodermal activity (EDA) and steps recorded by a smartwatch can predict clinical lab values. They
-found modest accuracy for a few blood counts, and a much larger gain when models were fitted to each person: on average
-43\% more variance explained than population models.
+Most people check their metabolic health with a blood test. A blood test needs a clinic visit, so it usually happens
+once or twice a year at best, while a wearable records the body around the clock. Dunn \textit{et al.}~\cite{dunn2021}
+tested whether the heart rate, skin temperature, electrodermal activity (EDA) and step counts from a smartwatch could
+predict clinical lab values. The accuracy was modest for a few blood counts. The larger effect came from fitting a model
+to each person, which on average explained 43\% more variance than a population model.
 
-In Phase~1 of this project we re-implemented that paper in Python~\cite{phase1}. The paper's lab data is private, so we
-ran its pipeline on BIG IDEAs~\cite{bigideas,bent2021}, a public dataset from the same group that pairs a wristband with
-a CGM. A population random forest on the paper's 153 features could not predict glucose or HbA1c for a person it had
-never seen ($R=0$), while a person's own earlier values predicted their next value well ($R\approx0.8$).
+In Phase~1 of this project we re-implemented the paper in Python~\cite{phase1}. Because the paper's lab data is not
+public, we ran its pipeline on BIG IDEAs~\cite{bigideas,bent2021}, an open dataset from the same lab in which the
+participants wore both a wristband and a CGM. With the paper's 153 features, the population random forest could not
+predict glucose or HbA1c for a person it had not seen ($R=0$). A person's own earlier values, on the other hand,
+predicted their next value well ($R\approx0.8$).
 
-That second result leaves an open question. The paper's personal models were built on hospital patients with more than
-50 visits each and used clinic data only. In daily life nobody has 50 lab results, but anyone can wear a CGM for a few
-days. So we ask: \emph{how many days of personal glucose data are needed before predictions from the wristband become
-useful, does the wristband (or a food log) then add anything, and how does this compare with simply knowing the
-person's HbA1c?}
+This second finding is the starting point of the present paper. The personal models in the base paper came from
+hospital patients with over 50 visits each, and they used clinic data only. Outside a study nobody has 50 lab results,
+but wearing a CGM for a few days is easy. We therefore ask \emph{how many days of personal glucose data are needed
+before wristband predictions become useful, whether the wristband (or a food log) adds anything after that, and how this
+compares with just knowing the person's HbA1c.}
 
-Our contributions are:
+The main contributions of this work are as follows.
 \begin{itemize}
-\item A few-day calibration protocol in which every model is scored on the same later days of an unseen person, so the
-number of calibration days $k$ is the only thing that changes, applied to two public cohorts, one of them external and
-including people with type 2 diabetes.
-\item A closed-form account of when calibration pays off: the personal mean beats the population after
-$k^{*}=\sigma^2/\tau^2$ days, and empirical-Bayes shrinkage is never worse than either. A simulation confirms the
-formulas to within 3\% when the variances are estimated from 15 or 44 people.
-\item An HbA1c benchmark and an HbA1c-centred shrinkage estimator, which together show how many CGM days one lab test is
-worth for each glucose target.
-\item A head-to-head comparison with the base paper's population forest, a linear mixed model, MERF~\cite{hajjem2014}
-and within-person wearable and diet models, with Holm-corrected tests, signal importance, and a within-person analysis
-of drift after calibration.
+\item A few-day calibration protocol, applied to two public cohorts, one of them external and including people with type
+2 diabetes. Every model is scored on the same later days of an unseen person, so the number of calibration days $k$ is
+the only thing that varies.
+\item A closed-form answer to when calibration pays off. The personal mean beats the population mean after
+$k^{*}=\sigma^2/\tau^2$ days, and empirical-Bayes shrinkage is never worse than either. In a simulation where the
+variances are estimated from 15 or 44 people, the formulas hold to within 3\%.
+\item An HbA1c benchmark and a shrinkage estimator centred on HbA1c. Together they show how many CGM days a single lab
+test is worth for each glucose target.
+\item A direct comparison with the base paper's population forest, a linear mixed model, MERF~\cite{hajjem2014} and
+within-person wearable and diet models, using Holm-corrected tests, signal importance, and a check of whether the
+calibration drifts over the following days.
 \end{itemize}
 
 %=====================================================================================================
 \section{Related Work}
-\textbf{Wearables and lab values.} The base paper~\cite{dunn2021} used 54 participants of the Stanford iPOP study with
-a smartwatch and found that random forests on 153 ``digital biomarker'' features explained 6--21\% of the variance of
-haematocrit, red cell count, haemoglobin and platelets. Glucose and HbA1c were not predictable. Its personalised models
-(personal mean, mixed-effects models, random forests with a person identifier) were fitted on a separate hospital cohort
-without wearable data.
+\textbf{Wearables and lab values.} The base paper~\cite{dunn2021} followed 54 participants of the Stanford iPOP study
+who wore a smartwatch. Random forests on 153 ``digital biomarker'' features explained 6--21\% of the variance of
+haematocrit, red cell count, haemoglobin and platelets, but glucose and HbA1c could not be predicted. The personalised
+models in that paper (personal mean, mixed-effects models, random forests with a person identifier) were fitted on a
+separate hospital cohort that had no wearable data.
 
-\textbf{Glucose from wristbands.} Bent \textit{et al.} released BIG IDEAs and predicted five-minute CGM glucose from
-wristband features and food logs~\cite{bent2021}. Their leave-one-person-out error was 21.2\,mg/dL, and a model trained
-on the first half of each person's data did no better (21.1\,mg/dL). A companion study estimated HbA1c and glucose
-variability from the same wristband~\cite{bent2021hba1c}. Later work on the same data reported errors near 12\,mg/dL
-with random splits of time points~\cite{karunarathna2025}, where the same person is in training and test. A
-leakage-controlled study found that with person-level splits the wristband alone is no better than the average
-(22.6 vs.\ 22.8\,mg/dL)~\cite{seyedebrahimi2026}, matching our Phase~1 result; Saeb \textit{et al.} explain why
-record-wise splits overstate accuracy~\cite{saeb2017}.
+\textbf{Glucose from wristbands.} Bent \textit{et al.} published BIG IDEAs and used wristband features and food logs to
+predict five-minute CGM glucose~\cite{bent2021}. Their leave-one-person-out error was 21.2\,mg/dL, and training on the
+first half of each person's data did not improve it (21.1\,mg/dL). A companion paper estimated HbA1c and glucose
+variability from the same wristband~\cite{bent2021hba1c}. Later work on this dataset reports errors near 12\,mg/dL, but
+with time points split at random~\cite{karunarathna2025}, so the same person appears in both training and test data. A
+leakage-controlled study that split by person found the wristband alone to be no better than the average (22.6 vs.\
+22.8\,mg/dL)~\cite{seyedebrahimi2026}, which agrees with our Phase~1 result. Saeb \textit{et al.}~\cite{saeb2017}
+explain why record-wise splits overstate accuracy.
 
-\textbf{Personalisation.} Glucose responses differ widely between people~\cite{zeevi2015,hall2018}. On BIG IDEAs,
-personalised models have much lower error than leave-one-person-out models~\cite{snajdr2025}, and models trained on
-some people degrade on others in proportion to how different their glucose is~\cite{beten2025}. These studies predict
-five-minute glucose and do not ask how much personal data is needed. Statistics offers tools for this situation:
-random-effects models~\cite{laird1982} and empirical-Bayes shrinkage~\cite{efron1973} combine a person's few
-observations with what is known about the population, and MERF extends the idea to random forests~\cite{hajjem2014}.
+\textbf{Personalisation.} Glucose responses differ widely from one person to the next~\cite{zeevi2015,hall2018}. On BIG
+IDEAs, personalised models reach much lower error than leave-one-person-out models~\cite{snajdr2025}, and a model
+trained on some people gets worse on others roughly in proportion to how different their glucose is~\cite{beten2025}.
+These studies predict five-minute glucose, and none of them asks how much personal data is actually needed. Statistics
+has standard tools for this kind of problem. Random-effects models~\cite{laird1982} and empirical-Bayes
+shrinkage~\cite{efron1973} combine a few observations of one person with what is known about the population, and
+MERF~\cite{hajjem2014} carries the same idea over to random forests.
 
-\textbf{HbA1c and mean glucose.} HbA1c reflects average glucose over about three months. The ADAG study fitted the line
-$\text{mean glucose}=28.7\times\text{HbA1c}-46.7$\,mg/dL~\cite{nathan2008}, so a single HbA1c value is a natural,
-cheap rival to a few days of CGM.
+\textbf{HbA1c and mean glucose.} HbA1c reflects average glucose over roughly the past three months. The ADAG study
+fitted the line $\text{mean glucose}=28.7\times\text{HbA1c}-46.7$\,mg/dL~\cite{nathan2008}. A single HbA1c value is
+therefore a cheap and obvious competitor to a few days of CGM.
 
 %=====================================================================================================
 \section{Research Gap and Problem Formulation}
-\textbf{Gap.} The base paper shows that personalisation is where most of the accuracy comes from, but tests it only with
-long clinical histories and without the wearable. Work on BIG IDEAs evaluates population models, or uses personal data
-without asking how much is needed. We found no study that measures how error falls with the number of personal
-calibration days, whether wristband or diet features still help once a personal baseline exists, or how the
-calibration compares with a routine lab test, under a protocol where later days are never used for training.
+\textbf{Gap.} The base paper shows that most of the accuracy comes from personalisation, but it tests this only with long
+clinical histories and without the wearable. Work on BIG IDEAs either evaluates population models or uses personal data
+without asking how much of it is needed. We did not find a study that measures how the error falls as personal
+calibration days are added, whether wristband or diet features still help once a personal baseline is known, or how a
+short calibration compares with a routine lab test, all under a protocol where later days are never used for training.
 
-\textbf{Setting.} Each person $p$ has one visit per study day at 07:00. For each visit we have wearable features
-$\mathbf{x}_{p,t}$ and diet features $\mathbf{d}_{p,t}$ from the previous 24 hours, the person's HbA1c $a_p$ (one value
-per person), and a target $y_{p,t}$: fasting glucose (GLU), or the mean (MEAN24) or standard deviation (SD24) of CGM
-glucose over the previous 24 hours. The person wears the CGM only on the first $k$ days, the \emph{calibration} days
-$\mathcal{C}_p(k)$. On later \emph{test} days only the wristband and food log are available. A predictor for $p$ may use
-all data of the other people and $p$'s calibration days, but nothing from $p$'s test days.
+\textbf{Setting.} Each person $p$ has one visit per study day, at 07:00. For each visit we have wearable features
+$\mathbf{x}_{p,t}$ and diet features $\mathbf{d}_{p,t}$ from the previous 24 hours, the person's HbA1c $a_p$ (a single
+value), and a target $y_{p,t}$, which is fasting glucose (GLU) or the mean (MEAN24) or standard deviation (SD24) of CGM
+glucose over the previous 24 hours. The CGM is worn only on the first $k$ days, which we call the \emph{calibration}
+days $\mathcal{C}_p(k)$. On the later \emph{test} days only the wristband and the food log are available. A predictor
+for $p$ may use all data from the other people and $p$'s calibration days, but nothing from $p$'s test days.
 
 \textbf{Research questions.}
 RQ1: How much do $k$ calibration days improve on the base paper's population model?
@@ -133,8 +136,8 @@ RQ5: How do $k$ CGM days compare with one HbA1c test, and does HbA1c help as a p
 
 %=====================================================================================================
 \section{Proposed Methodology}
-\Cref{fig:framework} summarises the approach. Everything learned from data (means, variances, regression lines,
-forests) is learned from the other people only.
+\Cref{fig:framework} gives an overview of the approach. Anything estimated from data (means, variances, regression
+lines, forests) is estimated on the other people only.
 
 \begin{figure}[t]
 \centering
@@ -160,23 +163,23 @@ $\bar{\mathbf{x}}_p$; quantities learned from the other people complete the pred
 \end{figure}
 
 \subsection{Personal mean, shrinkage and when calibration pays off}
-The simplest personal predictor is the mean over the calibration days, $\bar y_p^{(k)}=\frac1k\sum_{t\in\mathcal{C}_p(k)}
-y_{p,t}$. We model a daily value as a personal level plus day-to-day noise,
+The simplest personal predictor is the average of the calibration days, $\bar y_p^{(k)}=\frac1k\sum_{t\in\mathcal{C}_p(k)}
+y_{p,t}$. We treat each daily value as a personal level plus day-to-day noise,
 \begin{equation}
 y_{p,t}=\mu+u_p+e_{p,t},\qquad \mathrm{Var}(u_p)=\tau^2,\quad \mathrm{Var}(e_{p,t})=\sigma^2 .
 \label{eq:model}
 \end{equation}
-The best linear estimate of the level after $k$ days shrinks the personal mean towards the population
+After $k$ days, the best linear estimate of the level pulls the personal mean towards the population
 mean~\cite{efron1973,laird1982}:
 \begin{equation}
 \hat b_p=\hat\mu+w_k\,(\bar y_p^{(k)}-\hat\mu),\qquad w_k=\frac{k\hat\tau^2}{k\hat\tau^2+\hat\sigma^2}.
 \label{eq:shrink}
 \end{equation}
-$\hat\mu$ is the mean of the other people's personal means, $\hat\sigma^2$ their pooled within-person variance and
-$\hat\tau^2=\max\{0,\,s^2_{\text{means}}-\overline{\hat\sigma^2/n_q}\}$ the variance of their personal means corrected
-for noise (one-way ANOVA). No tuning is needed.
+Here $\hat\mu$ is the mean of the other people's personal means, $\hat\sigma^2$ is their pooled within-person variance,
+and $\hat\tau^2=\max\{0,\,s^2_{\text{means}}-\overline{\hat\sigma^2/n_q}\}$ is the variance of their personal means
+after removing the part caused by noise (one-way ANOVA). Nothing has to be tuned.
 
-Under \cref{eq:model}, with known parameters, the expected squared error on a later day is
+If the parameters in \cref{eq:model} are known, the expected squared error on a later day is
 \begin{equation}
 \begin{aligned}
 \text{population mean: }&\tau^2+\sigma^2,\\
@@ -185,73 +188,77 @@ Under \cref{eq:model}, with known parameters, the expected squared error on a la
 \end{aligned}
 \label{eq:theory}
 \end{equation}
-The personal mean therefore beats the population mean once $k>k^{*}=\sigma^2/\tau^2=(1-\rho)/\rho$, where
-$\rho=\tau^2/(\tau^2+\sigma^2)$ is the reliability of the target, and the shrunk mean is never worse than either. A
-stable target ($\rho$ near 1) needs a fraction of a day; a target that changes a lot from day to day needs several.
+So the personal mean beats the population mean as soon as $k>k^{*}=\sigma^2/\tau^2=(1-\rho)/\rho$, where
+$\rho=\tau^2/(\tau^2+\sigma^2)$ is the reliability of the target, and the shrunk mean is never worse than either of
+them. For a stable target ($\rho$ close to 1) a fraction of a day is enough, while a target that changes a lot from day
+to day needs several days.
 
 \subsection{HbA1c as a prior}
-HbA1c tells us part of a person's level before any CGM day. We write $u_p=\beta(a_p-\bar a)+v_p$ and fit the line
-$m(a)=\alpha+\beta a$ by least squares through the other people's mean target against their HbA1c (one point per
-person). The variance components of the residuals give $\tau_a^2=\mathrm{Var}(v_p)$, the between-person variance that
-HbA1c leaves unexplained. The \emph{HbA1c regression} predicts $m(a_p)$ and uses no CGM. The \emph{shrunk-to-HbA1c}
-estimator is \cref{eq:shrink} with $m(a_p)$ in place of $\hat\mu$ and $\tau_a^2$ in place of $\hat\tau^2$, so the
-calibration days only have to correct what HbA1c gets wrong.
+HbA1c already tells us something about a person's level before any CGM day. We write $u_p=\beta(a_p-\bar a)+v_p$ and
+fit the line $m(a)=\alpha+\beta a$ by least squares to the other people's mean target against their HbA1c, with one
+point per person. The variance components of the residuals give $\tau_a^2=\mathrm{Var}(v_p)$, the part of the
+between-person variance that HbA1c does not explain. The \emph{HbA1c regression} predicts $m(a_p)$ and needs no CGM at
+all. The \emph{shrunk-to-HbA1c} estimator is \cref{eq:shrink} with $m(a_p)$ in place of $\hat\mu$ and $\tau_a^2$ in
+place of $\hat\tau^2$, so the calibration days only need to correct what HbA1c got wrong.
 
 \subsection{Within-person deviation models}
-The base paper feeds raw feature values to its forests, which then mostly learn who a person is. We instead model
-\emph{changes}. For every other person $q$ we take their own first $k$ days as calibration and build training pairs
-from their later days, $\Delta\mathbf{x}_{q,t}=\mathbf{x}_{q,t}-\bar{\mathbf{x}}_q^{(k)}$ and
-$\Delta y_{q,t}=y_{q,t}-\bar y_q^{(k)}$. A random forest $f$ (500 trees, a third of the features per split, at least
-5 samples per leaf, as in the base paper) learns $\Delta y$ from $\Delta\mathbf{x}$. The training baselines are as noisy
-as the one met at test time. The prediction is
+The base paper gives its forests the raw feature values, so the forests mostly end up learning who a person is. We
+model \emph{changes} instead. For every other person $q$ we treat their own first $k$ days as calibration and build
+training pairs from their later days, $\Delta\mathbf{x}_{q,t}=\mathbf{x}_{q,t}-\bar{\mathbf{x}}_q^{(k)}$ and
+$\Delta y_{q,t}=y_{q,t}-\bar y_q^{(k)}$. A random forest $f$ (500 trees, a third of the features tried at each split,
+at least 5 samples per leaf, as in the base paper) learns $\Delta y$ from $\Delta\mathbf{x}$. Since the training
+baselines also come from only $k$ days, they are as noisy as the baseline the model sees at test time. The prediction is
 \begin{equation}
 \hat y_{p,t}=\hat b_p+f\big(\mathbf{x}_{p,t}-\bar{\mathbf{x}}_p^{(k)}\big).
 \label{eq:full}
 \end{equation}
-We fit one forest on wearable features (W), one on diet features (D) and one on both (W+D).
+We fit three such forests: on wearable features (W), on diet features (D), and on both (W+D).
 
 \subsection{Baselines}
 \begin{itemize}
-\item \textbf{Population RF} (base paper): a random forest on the raw wearable features of the other people. It uses no
-calibration day. \textbf{Population RF + offset} shifts it by its mean error on the calibration days.
-\item \textbf{Linear mixed model} (the base paper's personalised model type): resting heart rate and a second resting
-signal (skin temperature in BIG IDEAs, activity in CGMacros) as fixed effects and a random intercept per person, fitted
-on the other people plus the calibration days. A missing covariate is set to the training mean, so that every
-calibration day informs the intercept.
-\item \textbf{MERF}~\cite{hajjem2014}: $y_{p,t}=f(\mathbf{x}_{p,t})+u_p+e_{p,t}$ with the forest above, fitted by EM
-with out-of-bag residuals (at most 10 iterations). A new person's $u_p$ is its best linear unbiased predictor from the
-residuals of the calibration days.
-\item \textbf{Personal mean}, alone or with W, and the \textbf{HbA1c regression} described above.
+\item \textbf{Population RF} (base paper): a random forest trained on the raw wearable features of the other people,
+with no calibration day. \textbf{Population RF + offset} corrects it by its mean error on the calibration days.
+\item \textbf{Linear mixed model} (the type of personalised model used in the base paper): fixed effects for resting
+heart rate and a second resting signal (skin temperature in BIG IDEAs, activity in CGMacros) and a random intercept for
+each person, fitted on the other people plus the calibration days. A missing covariate is filled with the training mean
+so that every calibration day still contributes to the intercept.
+\item \textbf{MERF}~\cite{hajjem2014}: $y_{p,t}=f(\mathbf{x}_{p,t})+u_p+e_{p,t}$ with the forest described above,
+fitted by EM using out-of-bag residuals (up to 10 iterations). For a new person, $u_p$ is the best linear unbiased
+predictor computed from the residuals on their calibration days.
+\item \textbf{Personal mean}, on its own and with W, and the \textbf{HbA1c regression} from the previous subsection.
 \end{itemize}
 
 %=====================================================================================================
 \section{Experimental Setup}
 \subsection{Data}
-\textbf{BIG IDEAs}~\cite{bigideas} (PhysioNet~\cite{physionet}, ODC-By) has 16 adults aged 35--65 with HbA1c of
-5.3--6.4\% who wore an Empatica E4 wristband and a Dexcom G6 CGM for 8--10 days and logged their food. We reuse our
-Phase~1 pipeline~\cite{phase1}: per-minute heart rate, EDA, skin temperature and accelerometer-based steps, the base
-paper's cleaning, and its 153 features computed on the 24 hours before each 07:00 visit.
+\textbf{BIG IDEAs}~\cite{bigideas} (PhysioNet~\cite{physionet}, ODC-By) has 16 adults aged 35--65, with HbA1c between
+5.3 and 6.4\%, who wore an Empatica E4 wristband and a Dexcom G6 CGM for 8--10 days and kept a food log. We reuse our
+Phase~1 pipeline~\cite{phase1}. It gives per-minute heart rate, EDA, skin temperature and steps derived from the
+accelerometer, applies the base paper's cleaning, and computes its 153 features over the 24 hours before each 07:00
+visit.
 
 \textbf{CGMacros}~\cite{cgmacros} (PhysioNet, CC BY-NC-SA) has 45 adults (15 healthy, 16 with prediabetes and 14 with
 type 2 diabetes; HbA1c 4.6--8.5\%) who wore a Fitbit Sense, a Dexcom G6 Pro and a FreeStyle Libre Pro for ten days and
-logged meals with macronutrients. We use the Dexcom (five-minute readings) and the Fitbit's per-minute heart rate and
-activity in METs. Applying the base paper's feature schema to these signals (all, day and night minutes; all, high- and
-low-activity minutes; resting heart rate when METs $\le1$ for ten minutes; high activity at METs $\ge3$) gives 81
-features. Eleven files have activity calories but no METs; we divide the calories by the person's resting-calorie floor,
-which reproduces the recorded METs to 0.1 in 97.7\% of minutes on the 33 people with both columns. Minutes without a
-heart-rate reading are treated as non-wear, because the Fitbit still books resting energy then.
+logged their meals with macronutrients. We use the Dexcom readings (every five minutes) and the Fitbit's per-minute
+heart rate and activity in METs. The base paper's feature schema applied to these signals (all, day and night minutes;
+all, high- and low-activity minutes; resting heart rate when METs $\le1$ for ten minutes; high activity at METs $\ge3$)
+gives 81 features. Eleven files contain activity calories but no METs. For these we divide the calories by the person's
+resting-calorie floor. On the 33 people who have both columns, this gives exactly the recorded METs, rounded to 0.1, in
+97.7\% of minutes. Minutes with no heart-rate reading are counted as non-wear, since the Fitbit keeps booking resting
+energy while it is off the wrist.
 
-\textbf{Targets and diet.} In both cohorts GLU is the mean CGM value between 06:30 and 07:00 on mornings without food in
-the previous three hours, and MEAN24 and SD24 use the 24 hours before the visit (at least 70\% of readings in CGMacros).
-Eight diet features come from the food log over the same 24 hours: energy, carbohydrate, protein, fat, fibre, number of
-eating events, hours since the last one, and carbohydrate eaten after 18:00 the evening before.
+\textbf{Targets and diet.} In both cohorts GLU is the mean CGM value between 06:30 and 07:00, using only mornings with no
+food in the previous three hours. MEAN24 and SD24 are computed over the 24 hours before the visit (in CGMacros we require
+at least 70\% of the readings). The food log gives eight diet features for the same 24 hours: energy, carbohydrate,
+protein, fat, fibre, number of eating events, hours since the last one, and carbohydrate eaten after 18:00 the evening
+before.
 
 \subsection{Protocol}
-For every target, each person's visits are put in time order. The calibration days are their first $k$ visits and the
-test days start at a fixed visit for every $k$: the 4th visit in BIG IDEAs ($k=1,2,3$) and the 6th in CGMacros
-($k=1,\dots,5$), as people have at most 8 and 11 usable visits. Fixing the test days means that results for different
-$k$ use exactly the same days. Each person with test days is predicted by models fitted on all other people
-(leave-one-person-out). \Cref{tab:data} gives the numbers of people and test days.
+For each target, a person's visits are sorted in time. Their first $k$ visits are the calibration days, and the test
+days begin at the same visit for every $k$: the 4th visit in BIG IDEAs ($k=1,2,3$) and the 6th in CGMacros
+($k=1,\dots,5$), since people have at most 8 and 11 usable visits. Because the test days are fixed, the results for
+different $k$ are computed on exactly the same days. Every person with test days is predicted by models fitted on all
+the other people (leave-one-person-out). \Cref{tab:data} lists the number of people and test days.
 
 \input{tables/data}
 
@@ -285,64 +292,66 @@ the shrunk mean against MERF and the linear mixed model) are given in the text.}
 \end{figure*}
 
 \subsection{Metrics and statistics}
-We report the root mean squared error (RMSE, mg/dL), which can be read directly and punishes the large misses that
-matter for glucose, and, for comparison with the base paper, its statistic
-$R=\sqrt{1-\mathrm{RSS}_{\text{model}}/\mathrm{RSS}_{\text{mean}}}$, set to 0 when a model is worse than the population
-mean. Days of the same person are not independent, so we resample \emph{people} (1,000 bootstrap replicates) for 95\%
-intervals of RMSE and of RMSE differences. We fixed ten comparisons in advance (\cref{fig:comparisons}) and test each
-with a paired Wilcoxon signed-rank test on per-person mean squared error. $P$ values are Holm-corrected~\cite{holm1979}
-within each planned comparison and dataset, over all targets and values of $k$ (9 tests per family in BIG IDEAs, 15 in
-CGMacros).
+Our main metric is the root mean squared error (RMSE, mg/dL). It is in the units of glucose and it penalises the large
+misses that matter most. To compare with the base paper we also report its statistic
+$R=\sqrt{1-\mathrm{RSS}_{\text{model}}/\mathrm{RSS}_{\text{mean}}}$, set to 0 when a model does worse than the
+population mean. Days from the same person are not independent, so the 95\% intervals for RMSE and for differences in
+RMSE come from resampling \emph{people} (1,000 bootstrap replicates). We fixed ten comparisons in advance
+(\cref{fig:comparisons}) and test each one with a paired Wilcoxon signed-rank test on per-person mean squared error.
+$P$ values are Holm-corrected~\cite{holm1979} within each planned comparison and dataset, across all targets and values
+of $k$ (9 tests per family in BIG IDEAs, 15 in CGMacros).
 
 \subsection{Implementation}
-Python 3.12 with scikit-learn~\cite{sklearn} and statsmodels~\cite{statsmodels}, seed 42. Ten unit tests on synthetic
-data check the estimators and include a leakage test: changing a person's test-day glucose must leave all their
-predictions unchanged. The full experiment (every model, person, target and $k$, the bootstrap, tests, importance,
-robustness and drift analyses) takes about two hours on a laptop CPU (Intel Core i5-1245U, 16\,GB RAM, no GPU). Code
-and exact commands are in the project repository.
+The code is written in Python 3.12 with scikit-learn~\cite{sklearn} and statsmodels~\cite{statsmodels}, with random
+seed 42. Ten unit tests on synthetic data check the estimators. One of them is a leakage test: changing a person's
+test-day glucose must not change any of their predictions. The full experiment (every model, person, target and $k$,
+plus the bootstrap, tests, importance, robustness and drift analyses) takes about two hours on a laptop CPU (Intel Core
+i5-1245U, 16\,GB RAM, no GPU). The code and the exact commands are in the project repository.
 
 %=====================================================================================================
 \section{Results}
 \subsection{The theory and how stable each target is}
-\Cref{tab:data} lists the reliability of each target. Daily mean glucose is the most stable trait ($\rho=0.72$ in BIG
-IDEAs, 0.87 in CGMacros), so theory says less than half a day of CGM should beat a population estimate. Glucose SD is the
-least stable in BIG IDEAs ($\rho=0.30$), where theory asks for $k^{*}=2.3$ days, while in CGMacros, whose cohort
-ranges from healthy to diabetic, all three targets are stable ($k^{*}\le0.43$). We checked \cref{eq:theory} by
-simulation with variances estimated from 15 or 44 training people, as in the two cohorts (300 training sets and 40 test
-people for each $\rho\in\{0.2,0.4,0.6,0.8,0.9\}$ and $k=1,\dots,5$). The simulated RMSE was within 0.991--1.031 times
-the theoretical value in every setting (\cref{fig:sim}).
+\Cref{tab:data} gives the reliability of each target. Daily mean glucose is the most stable ($\rho=0.72$ in BIG IDEAs
+and 0.87 in CGMacros), so according to the theory less than half a day of CGM should already beat a population
+estimate. In BIG IDEAs glucose SD is the least stable target ($\rho=0.30$), and the theory asks for $k^{*}=2.3$ days. In
+CGMacros, where the cohort ranges from healthy to diabetic, all three targets are stable ($k^{*}\le0.43$). We also
+checked \cref{eq:theory} by simulation, estimating the variances from 15 or 44 training people to match the two cohorts
+(300 training sets and 40 test people for each $\rho\in\{0.2,0.4,0.6,0.8,0.9\}$ and $k=1,\dots,5$). In every setting
+the simulated RMSE was between 0.991 and 1.031 times the theoretical value (\cref{fig:sim}).
 
 \subsection{RQ1: a few days beat the population model}
-\Cref{tab:rmse} and \cref{fig:curve} give the main result. The base paper's population forest fails in both cohorts. In
-CGMacros it is worse than predicting the population mean for every target (26.9 vs.\ 24.3, 32.5 vs.\ 29.6 and 13.7
-vs.\ 13.2\,mg/dL, so $R=0$), and in BIG IDEAs it is no better for GLU and SD24.
+\Cref{tab:rmse} and \cref{fig:curve} show the main result. The base paper's population forest does not work in either
+cohort. In CGMacros it is worse than just predicting the population mean for all three targets (26.9 vs.\ 24.3, 32.5
+vs.\ 29.6 and 13.7 vs.\ 13.2\,mg/dL, hence $R=0$), and in BIG IDEAs it is no better than the mean for GLU and SD24.
 
-Calibration days change this. In CGMacros, five days bring the personal mean to 15.2, 13.1 and 7.4\,mg/dL, cuts of
-43\%, 60\% and 46\% from the population forest, all significant after Holm correction ($-11.6$\,mg/dL [$-19.3$,
-$-5.5$], $P=0.002$; $-19.4$ [$-26.4$, $-13.0$], $P<0.001$; $-6.3$ [$-7.8$, $-4.7$], $P<0.001$). The personal mean was
-better for 28 of 36, 34 of 42 and 35 of 42 people. For MEAN24 a single day is already enough ($-12.4$ [$-20.5$,
-$-4.6$], $P=0.037$); SD24 needs two days and GLU four. In BIG IDEAs three days give cuts of 42\%, 38\% and 24\% (to 11.7,
-7.6 and 5.7\,mg/dL). The bootstrap intervals exclude zero for all three targets, but with 9--14 test people no
-comparison survives the Holm correction ($P\ge0.12$).
+With calibration days the picture is very different. In CGMacros, five days bring the personal mean down to 15.2, 13.1
+and 7.4\,mg/dL. These are cuts of 43\%, 60\% and 46\% relative to the population forest, and all three stay significant
+after Holm correction ($-11.6$\,mg/dL [$-19.3$, $-5.5$], $P=0.002$; $-19.4$ [$-26.4$, $-13.0$], $P<0.001$; $-6.3$
+[$-7.8$, $-4.7$], $P<0.001$). The personal mean was better for 28 of 36, 34 of 42 and 35 of 42 people. For MEAN24 one day
+is already enough ($-12.4$ [$-20.5$, $-4.6$], $P=0.037$), while SD24 needs two days and GLU needs four. In BIG IDEAs,
+three days reduce the error by 42\%, 38\% and 24\% (to 11.7, 7.6 and 5.7\,mg/dL). The bootstrap intervals exclude zero
+for all three targets, but with only 9--14 test people none of these comparisons survives the Holm correction
+($P\ge0.12$).
 
 \subsection{RQ2: shrinkage helps when days are few}
-The shrinkage weights follow the reliabilities: one day earns $w_1=0.87$ for MEAN24 in CGMacros but only 0.29 for SD24
-in BIG IDEAs. Shrinkage helps where the theory says it should. In CGMacros the one-day personal mean for GLU is worse
-than the population mean (25.0 vs.\ 24.3\,mg/dL), and the shrunk mean brings it to 20.8 ($-4.2$ [$-7.1$, $-1.4$],
-$P=0.061$). The gain is significant at $k=2$, 3 and 4 ($P\le0.027$) and shrinks as $k$ grows. In BIG IDEAs, shrinkage
-lowers the one-day SD24 error from 7.7 to 6.7\,mg/dL, below the population forest's 7.4, though the interval
-includes zero ($-1.0$ [$-2.5$, $0.4$]). By three days shrinkage is neutral.
+The shrinkage weights track the reliabilities. A single day gets a weight of $w_1=0.87$ for MEAN24 in CGMacros but only
+0.29 for SD24 in BIG IDEAs. Shrinkage helps in the places where the theory predicts it should. In CGMacros the one-day
+personal mean for GLU is worse than the population mean (25.0 vs.\ 24.3\,mg/dL), and shrinking it brings the error down
+to 20.8 ($-4.2$ [$-7.1$, $-1.4$], $P=0.061$). The improvement is significant at $k=2$, 3 and 4 ($P\le0.027$) and gets
+smaller as $k$ grows. In BIG IDEAs, shrinkage reduces the one-day SD24 error from 7.7 to 6.7\,mg/dL, which is below the
+population forest's 7.4, although the interval includes zero ($-1.0$ [$-2.5$, $0.4$]). By three days shrinkage makes
+no real difference.
 
 \subsection{RQ3 and RQ4: wristband and food-log changes add nothing reliable}
-Adding the within-person wearable model never gave a significant gain (\cref{fig:comparisons}). Its best result was in
-CGMacros GLU at $k=5$ ($-1.1$\,mg/dL [$-2.6$, $0.1$]). It often made predictions worse: in CGMacros SD24 after one day it
-raised the error by 1.3\,mg/dL [$0.7$, $2.1$] and was worse for 35 of 42 people ($P<0.001$), and in BIG IDEAs it hurt
-GLU at $k=2$ and SD24 at $k=1$ (intervals above zero, not significant after correction). On top of the plain personal
-mean the picture was the same: no gain survived correction, and CGMacros SD24 after one day was again worse ($+1.1$
-[$0.6$, $1.8$], $P<0.001$). The diet model behaved the
-same way: its largest gain was $-0.9$\,mg/dL [$-2.0$, $0.1$] for MEAN24 in BIG IDEAs at $k=3$, and it made GLU worse in
-CGMacros at $k=3$ ($+1.3$ [$0.2$, $2.5$]). Adding the wearable model on top of diet did not help reliably either: two
-intervals in CGMacros lay below zero, but none of these comparisons survived the correction.
+The within-person wearable model never gave a significant improvement (\cref{fig:comparisons}). Its best result was for
+CGMacros GLU at $k=5$ ($-1.1$\,mg/dL [$-2.6$, $0.1$]). Quite often it made the predictions worse. In CGMacros SD24
+after one day it increased the error by 1.3\,mg/dL [$0.7$, $2.1$] and was worse for 35 of 42 people ($P<0.001$). In BIG
+IDEAs it hurt GLU at $k=2$ and SD24 at $k=1$ (intervals above zero, but not significant after correction). Adding it to
+the plain personal mean gave the same result: no improvement survived correction, and CGMacros SD24 after one day was
+again worse ($+1.1$ [$0.6$, $1.8$], $P<0.001$). The diet model did no better. Its largest gain was $-0.9$\,mg/dL
+[$-2.0$, $0.1$] for MEAN24 in BIG IDEAs at $k=3$, and it made GLU worse in CGMacros at $k=3$ ($+1.3$ [$0.2$, $2.5$]).
+Putting the wearable model on top of the diet model did not help reliably either. Two intervals in CGMacros were below
+zero, but none of these comparisons survived the correction.
 
 \begin{figure}[t]
 \centering
@@ -352,104 +361,110 @@ features of one signal are shuffled across held-out days (mean $\pm$ SD of 30 sh
 \label{fig:importance}
 \end{figure}
 
-\Cref{fig:importance} shows where the small signal that exists comes from. In BIG IDEAs it is EDA (1.0\,mg/dL for MEAN24
-and 0.5 for GLU when shuffled), steps for GLU (0.4) and diet for MEAN24 (0.3). In CGMacros, which has no EDA, it is
-heart rate (1.9\,mg/dL for GLU and 0.9 for MEAN24). Shuffling some signals even lowered the error, so the forests fit
-noise in them. Diet mattered little in either cohort ($\le0.3$\,mg/dL).
+\Cref{fig:importance} shows which signals carry the little information there is. In BIG IDEAs it is mainly EDA
+(shuffling it raises the error by 1.0\,mg/dL for MEAN24 and 0.5 for GLU), followed by steps for GLU (0.4) and diet for
+MEAN24 (0.3). CGMacros has no EDA, and there heart rate matters most (1.9\,mg/dL for GLU and 0.9 for MEAN24). For some
+signals shuffling actually lowered the error, which means the forests were fitting noise in them. Diet had little effect
+in either cohort ($\le0.3$\,mg/dL).
 
 \subsection{RQ5: calibration days versus one HbA1c test}
-HbA1c alone is a strong baseline where it varies. In CGMacros it explains 63--67\% of the between-person variance
-(\cref{tab:data}), and the HbA1c regression (20.0, 20.9 and 10.1\,mg/dL) beats the base paper's wearable forest by
-26--36\%. The fitted slope for MEAN24, 25.2\,mg/dL per HbA1c percentage point, is close to the ADAG value of
-28.7~\cite{nathan2008}. In BIG IDEAs, where HbA1c spans only 5.3--6.4\%, it explains 14--40\%.
+Where HbA1c varies between people, it is a strong baseline on its own. In CGMacros it explains 63--67\% of the
+between-person variance (\cref{tab:data}), and the HbA1c regression (20.0, 20.9 and 10.1\,mg/dL) is 26--36\% better
+than the base paper's wearable forest. The fitted slope for MEAN24, 25.2\,mg/dL per HbA1c percentage point, is close to
+the ADAG value of 28.7~\cite{nathan2008}. In BIG IDEAs, where HbA1c only ranges from 5.3 to 6.4\%, it explains 14--40\%.
 
-Calibration still wins with enough days. In CGMacros the shrunk mean beats the HbA1c regression for MEAN24 from three
-days ($-5.7$\,mg/dL [$-9.8$, $-2.2$], $P=0.011$; $-7.8$ [$-11.2$, $-4.7$], $P<0.001$ at $k=5$) and for SD24 from three
-days ($-2.4$ [$-3.7$, $-1.1$], $P=0.038$). It never does so significantly for GLU ($-5.2$ [$-10.3$, $-0.1$] at $k=5$,
-$P=0.55$): for fasting glucose, even five CGM mornings do not clearly beat one HbA1c test. In BIG IDEAs three days beat
-HbA1c for MEAN24 ($-5.1$ [$-8.1$, $-1.4$], $P=0.047$).
+Given enough days, calibration still comes out ahead. In CGMacros the shrunk mean beats the HbA1c regression for MEAN24
+from three days on ($-5.7$\,mg/dL [$-9.8$, $-2.2$], $P=0.011$; $-7.8$ [$-11.2$, $-4.7$], $P<0.001$ at $k=5$), and the
+same holds for SD24 ($-2.4$ [$-3.7$, $-1.1$], $P=0.038$ at $k=3$). For GLU the difference is never significant ($-5.2$
+[$-10.3$, $-0.1$] at $k=5$, $P=0.55$), so for fasting glucose even five CGM mornings are not clearly better than one
+HbA1c test. In BIG IDEAs three days beat HbA1c for MEAN24 ($-5.1$ [$-8.1$, $-1.4$], $P=0.047$).
 
-Using HbA1c as the prior helps most when calibration is shortest. In CGMacros the shrunk-to-HbA1c estimator gives the
-lowest one-day error for every target (19.7, 18.1 and 9.4\,mg/dL; for SD24 $-1.1$ [$-1.9$, $-0.2$] against the plain
-shrunk mean, $P=0.21$ after correction). The benefit disappears by three days, as the weight on the calibration days
-grows. In BIG IDEAs, where HbA1c varies little, the prior neither helps nor hurts.
+HbA1c is most useful as a prior when the calibration is shortest. In CGMacros the shrunk-to-HbA1c estimator has the
+lowest one-day error of all models for every target (19.7, 18.1 and 9.4\,mg/dL; for SD24 the difference from the plain
+shrunk mean is $-1.1$ [$-1.9$, $-0.2$], $P=0.21$ after correction). By three days the benefit is gone, because the
+weight on the calibration days has grown. In BIG IDEAs, where HbA1c varies little, the prior makes no difference either
+way.
 
 \subsection{Shrunk mean versus MERF and the linear mixed model}
 MERF and the simple shrunk mean were never significantly different. The largest differences were $+1.2$\,mg/dL [$0.2$,
-$2.0$] in favour of MERF for MEAN24 in BIG IDEAs at $k=1$ ($P=0.34$) and $-0.4$ [$-0.8$, $-0.1$] in favour of the shrunk
-mean for SD24, also in BIG IDEAs, at $k=3$ ($P=0.097$). The linear mixed model was also close; in CGMacros the shrunk mean was slightly but
-consistently better for GLU at every $k$ ($-0.1$ to $-0.5$\,mg/dL, $P\le0.015$). A forest on the raw features thus adds
-nothing to a person's level estimated from a few days.
+$2.0$] in favour of MERF for MEAN24 in BIG IDEAs at $k=1$ ($P=0.34$), and $-0.4$ [$-0.8$, $-0.1$] in favour of the
+shrunk mean for SD24, also in BIG IDEAs, at $k=3$ ($P=0.097$). The linear mixed model was close as well. In CGMacros
+the shrunk mean was slightly but consistently better for GLU at every $k$ ($-0.1$ to $-0.5$\,mg/dL, $P\le0.015$). In
+other words, a forest on the raw features adds nothing once a person's level has been estimated from a few days.
 
 \input{tables/drift}
 
 \subsection{Drift after calibration}
-The observed curves in \cref{fig:curve} lie above the theoretical line, which assumes that a person's level never
-changes. To test this we used every day after a single calibration day and compared each person's error 1--2 days
-later with their error 5 or more days later (\cref{tab:drift}). The error grew within a week. In CGMacros, 27 of 38
-people had larger GLU errors later ($P=0.01$), and MEAN24 errors rose from 16.4 to 19.9\,mg/dL ($P=0.06$). In BIG IDEAs
-six of seven people had larger GLU errors later ($P=0.03$). Glucose SD did not drift. A one-day calibration is therefore
-best renewed within days. Drift also explains much of the gap to the theoretical curve: in CGMacros the MEAN24 error
-1--2 days after calibration (16.4\,mg/dL) is close to the theoretical 15.5.
+In \cref{fig:curve} the observed curves lie above the theoretical line, which assumes that a person's level stays
+constant. To check whether the level moves, we used every day after a single calibration day and compared each
+person's error 1--2 days later with their error 5 or more days later (\cref{tab:drift}). The error grew within a week.
+In CGMacros, 27 of 38 people had larger GLU errors later on ($P=0.01$), and the MEAN24 error went from 16.4 to
+19.9\,mg/dL ($P=0.06$). In BIG IDEAs, six of seven people had larger GLU errors later ($P=0.03$). Glucose SD showed no
+drift. This suggests that a one-day calibration should be repeated within a few days. Drift also accounts for much of
+the gap to the theoretical curve: in CGMacros the MEAN24 error 1--2 days after calibration (16.4\,mg/dL) is close to
+the theoretical 15.5.
 
 \subsection{Robustness}
-Fixing the test days makes $k$ comparable but leaves days unused for small $k$. We repeated everything with \emph{all}
-days after the calibration days as test days, which gives up to twice as many test days (e.g.\ 368 instead of 193 for
-MEAN24 in CGMacros at $k=1$). The conclusions held. In CGMacros one calibration day now beat the population forest
-significantly for all three targets ($P\le0.008$), the wearable model again made SD24 worse after one day
-($P=0.003$), and calibration beat HbA1c from three days for MEAN24 and SD24 ($P=0.021$ and $0.015$). In BIG IDEAs one
-day lowered the error of the population forest from 19.0 to 13.7\,mg/dL for GLU and from 11.9 to 9.2 for MEAN24, and
-for SD24 the plain personal mean was again worse than the forest after one day (7.6 vs.\ 6.9\,mg/dL), while the two
-shrunk estimators were better (6.4 and 6.3).
+Fixing the test days makes the values of $k$ comparable, but for small $k$ it leaves some days unused. We therefore
+repeated the whole analysis using \emph{all} days after the calibration days as test days, which gives up to twice as
+many test days (for example 368 instead of 193 for MEAN24 in CGMacros at $k=1$). The conclusions did not change. In
+CGMacros a single calibration day now beat the population forest significantly for all three targets ($P\le0.008$),
+the wearable model again made SD24 worse after one day ($P=0.003$), and calibration beat HbA1c from three days on for
+MEAN24 and SD24 ($P=0.021$ and $0.015$). In BIG IDEAs one day reduced the population forest's error from 19.0 to
+13.7\,mg/dL for GLU and from 11.9 to 9.2 for MEAN24. For SD24 the plain personal mean was again worse than the forest
+after one day (7.6 vs.\ 6.9\,mg/dL), while both shrunk estimators were better (6.4 and 6.3).
 
 \subsection{Comparison with the base paper}
-The base paper's central claim, that personal models explain far more variance than population models, holds more
-strongly here. The personal mean with five days explains 61\%, 80\% and 68\% of the variance ($R^2$) of the three
-targets in CGMacros and, with three days, 64\%, 67\% and 36\% in BIG IDEAs, against at most 13\% for the paper's
-population forest; the paper reports an average gain of 43\%. The paper found that population models fail for glucose
-and HbA1c, which both cohorts confirm. EDA was the paper's strongest wearable signal and is the only useful one in BIG
-IDEAs. Unlike the paper, we reach the personal benefit with three to five days of CGM instead of more than 50 clinic
-visits.
+The central claim of the base paper, that personal models explain far more variance than population models, is even
+stronger in our data. With five days the personal mean explains 61\%, 80\% and 68\% of the variance ($R^2$) of the
+three targets in CGMacros, and with three days 64\%, 67\% and 36\% in BIG IDEAs, compared with at most 13\% for the
+paper's population forest. The paper itself reports an average gain of 43\%. Both cohorts also confirm the paper's
+finding that population models fail for glucose and HbA1c. EDA was the paper's strongest wearable signal, and in BIG
+IDEAs it is the only useful one. The main difference is that we get the personal benefit from three to five days of
+CGM rather than from more than 50 clinic visits.
 
 %=====================================================================================================
 \section{Discussion}
-The results give a simple picture, and the theory explains it. Most of the variation in daily glucose lies between
-people, and wristband features do not measure a person's glucose level. A model that has never seen the person can only
-guess the level from heart rate or skin temperature, and the guess is poor. A short CGM period measures it directly, and
-because $\rho$ is high, one to three days suffice. Once the level is known, what remains is day-to-day variation, which
-the wristband and the food log explain little of.
+Taken together, the results are fairly simple, and the theory accounts for them. Most of the variation in daily glucose
+is between people, and wristband features do not measure a person's glucose level. A model that has never seen a person
+can only guess their level from heart rate or skin temperature, and that guess is poor. A short CGM period measures the
+level directly, and since $\rho$ is high, one to three days are enough. Once the level is known, what is left is
+day-to-day variation, and the wristband and the food log explain little of it.
 
-This has a practical side. A CGM sensor is cheap compared with repeated blood tests. Wearing one for about three days
-gives daily mean glucose with an RMSE of about 8\,mg/dL in BIG IDEAs and 15\,mg/dL in CGMacros, whose cohort includes
-diabetes, and beats an HbA1c test. For the first day, the
-HbA1c-centred shrunk estimate is the safer choice, and for fasting glucose HbA1c alone is already competitive. Because
-the level drifts within a week, short repeated calibrations are likely better than one long one.
+In practice this matters because a CGM sensor costs little compared with repeated blood tests. About three days of wear
+give daily mean glucose with an RMSE of about 8\,mg/dL in BIG IDEAs and 15\,mg/dL in CGMacros (whose cohort includes
+people with diabetes), which is better than an HbA1c test. On the first day the HbA1c-centred shrunk estimate is the
+safer choice, and for fasting glucose HbA1c alone is already competitive. Since the level drifts within a week, several
+short calibrations are probably better than one long one.
 
-The negative result for the wearable models is also useful. The base paper and several follow-up studies invest in
-richer sensor features. Under a strict protocol, those features added noise as often as signal, in two cohorts with
-different devices. Finally, the shrunk mean, the linear mixed model and MERF performed almost the same, so the gain
-comes from borrowing strength from other people, not from a particular model.
+We think the negative result for the wearable models is worth reporting too. The base paper and several later studies
+put a lot of effort into richer sensor features. Under a strict protocol, in two cohorts with different devices, those
+features added noise about as often as they added signal. Lastly, the shrunk mean, the linear mixed model and MERF
+performed almost identically. This suggests that the gain comes from borrowing information from other people and not
+from the choice of model.
 
 %=====================================================================================================
 \section{Limitations and Threats to Validity}
-The cohorts are small: BIG IDEAs gives only 9--14 test people, so its results are supportive rather than conclusive,
-and CGMacros, though larger, has 36--42. Follow-up is about ten days, so drift over months could not be tested. CGM
-glucose is not a laboratory measurement, and GLU is approximated from the CGM before 07:00. The two cohorts use different
-wristbands, so the feature sets differ (153 vs.\ 81 features, with no EDA in CGMacros), and steps in BIG IDEAs come from
-the accelerometer. Eleven CGMacros participants needed METs rebuilt from calories, validated on the others. HbA1c was
-measured once, at enrolment, and its value as a prior depends on how much it varies in a cohort. Finally, we test ten
-planned comparisons per dataset and target; Holm's correction controls the error within each planned comparison, but
-not across all of them, and the drift tests are exploratory.
+Both cohorts are small. BIG IDEAs gives only 9--14 test people, so its results support the CGMacros findings but are
+not conclusive on their own, and even CGMacros has only 36--42. Follow-up lasts about ten days, so we could not study
+drift over months. CGM glucose is not a laboratory measurement, and our GLU is only an approximation taken from the CGM
+before 07:00. The two cohorts use different wristbands, so their feature sets differ (153 vs.\ 81 features, with no EDA
+in CGMacros), and steps in BIG IDEAs are derived from the accelerometer. For eleven CGMacros participants we had to
+rebuild METs from calories, a method we validated on the other participants. HbA1c was measured only once, at
+enrolment, and how useful it is as a prior depends on how much it varies within a cohort. Lastly, we run ten planned
+comparisons per dataset and target. Holm's correction controls the error within each planned comparison but not across
+all of them, and the drift tests should be read as exploratory.
 
 %=====================================================================================================
 \section{Conclusion and Future Work}
-We extended a reproduction of Dunn \textit{et al.} with a few-day calibration study on two public wristband and CGM
-cohorts. The base paper's population model could not predict daily glucose for new people, but a few days of personal
-CGM data cut its error by up to 60\%, as a simple closed form predicts from the reliability of each target. An
-empirical-Bayes shrunk mean is as good as MERF and a linear mixed model, centring it on HbA1c helps after one day, and
-three CGM days beat an HbA1c test for mean glucose and variability. Changes in wristband and food-log features add
-nothing reliable once the personal level is known. Future work should study recalibration schedules over months, test
-larger and more varied cohorts, and look for wearable signals, such as EDA or sleep, that track day-to-day changes.
+We extended our reproduction of Dunn \textit{et al.} with a study of few-day calibration in two public cohorts that
+combine a wristband with a CGM. The base paper's population model could not predict daily glucose for new people. A few
+days of personal CGM data reduced its error by up to 60\%, in line with a simple closed-form result based on the
+reliability of each target. An empirical-Bayes shrunk mean did as well as MERF and a linear mixed model, centring it on
+HbA1c helped after one day, and three CGM days beat an HbA1c test for mean glucose and variability. Once the personal
+level was known, changes in wristband and food-log features added nothing reliable. Future work should look at
+recalibration schedules over several months, use larger and more varied cohorts, and search for wearable signals, such
+as EDA or sleep, that follow day-to-day changes.
 
 %=====================================================================================================
 \begin{thebibliography}{99}
