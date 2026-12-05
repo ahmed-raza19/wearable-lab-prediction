@@ -32,7 +32,8 @@ Semester project for **AI3002 Machine Learning**: a Python reproduction and exte
 │   └── report/                 LaTeX source of the Phase 1 report
 ├── phase2/                     Phase 2: research contribution
 │   ├── README.md               research questions, results summary and exact commands
-│   ├── p2/                     experiment and figure code (reuses phase1/src)
+│   ├── p2/                     datasets, models, experiment, theory check and figure code (reuses phase1/src)
+│   ├── tests/                  tests on synthetic data, including a leakage test
 │   ├── results/                predictions, results, comparisons and figures
 │   ├── paper/                  IEEE conference paper (LaTeX)
 │   └── prior_work_bigideas.*   survey of published work on the same dataset
@@ -58,7 +59,7 @@ Full details, figures and the claim-by-claim comparison are in the Phase 1 repor
 
 ## Phase 2 in brief
 
-Phase 1 showed that the paper's population model cannot predict glucose for a new person, but a person's own history can. Phase 2 measures how much personal data is needed: a person wears a glucose monitor for the first 1–3 days, then only the wristband. Three calibration days cut the error of the paper's population model by 42 % (fasting glucose), 38 % (daily mean glucose) and 24 % (daily glucose spread). An empirical-Bayes shrunk baseline helps when only one day is available, and day-to-day wristband changes add little, with electrodermal activity as the only useful signal. Details in [`phase2/README.md`](phase2/README.md).
+Phase 1 showed that the paper's population model cannot predict glucose for a new person, but a person's own history can. Phase 2 measures how much personal data is needed: a person wears a glucose monitor for the first few days, then only the wristband. It is tested on BIG IDEAs and, as external validation, on CGMacros (45 people, including type 2 diabetes). On CGMacros, five calibration days cut the error of the paper's population model by 43 % (fasting glucose), 60 % (daily mean glucose) and 46 % (daily glucose spread). A simple empirical-Bayes shrunk baseline is as accurate as a mixed-effects random forest. Three CGM days are worth more than one HbA1c test for daily mean glucose and spread, and day-to-day wristband and food-log changes add no reliable information. Details in [`phase2/README.md`](phase2/README.md).
 
 ## Quick start
 
@@ -74,10 +75,11 @@ The data (about 25 GB of downloads, reduced to about 150 MB on disk) is **not** 
 
 - **Stanford wearables release** (watch data cited by the paper): <http://ipop-data.stanford.edu/wearable_data/>
 - **BIG IDEAs Lab Glycemic Variability and Wearable Device Data**, PhysioNet, ODC-By 1.0: <https://physionet.org/content/big-ideas-glycemic-wearable/>
+- **CGMacros** (Phase 2 external validation), PhysioNet, CC BY-NC-SA 4.0: <https://physionet.org/content/cgmacros/1.0.0/>
 
 ## License
 
 The code and documentation written for this project are released under the [MIT License](LICENSE). Third-party material keeps its own terms:
 
 - `phase1/paper_reported/`: source-data files published with Dunn *et al.* (2021), included for comparison only;
-- the datasets (not stored in this repository): the Stanford wearables release and BIG IDEAs (PhysioNet, Open Data Commons Attribution 1.0).
+- the datasets (not stored in this repository): the Stanford wearables release, BIG IDEAs (PhysioNet, Open Data Commons Attribution 1.0) and CGMacros (PhysioNet, CC BY-NC-SA 4.0).
