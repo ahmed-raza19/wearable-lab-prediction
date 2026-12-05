@@ -78,6 +78,10 @@ P values below are Holm-adjusted paired Wilcoxon tests on per-person error, with
   - Using HbA1c as the prior lowers the one-day error on CGMacros (e.g. glucose SD 10.5 → 9.4 mg/dL; not significant after Holm), and the benefit disappears by k = 3.
 - **Simple is enough.** The shrunk mean is as accurate as MERF everywhere. On CGMacros fasting glucose it is slightly better than the paper-style mixed model.
 - **Drift.** In the same people, the error of a one-day calibration grows over the following week. On CGMacros fasting glucose, 27 of 38 people have larger errors 5+ days later than 1–2 days later (Wilcoxon P = 0.01, before multiplicity correction). The observed learning curves lie above the theory line, which assumes a stable personal level; drift accounts for that gap.
+- **Pooled secondary analysis** (added after the main results, [`p2/pooled.py`](p2/pooled.py)). Both cohorts are combined with a sign-flip test on each person's log(MSE ratio), stratified by cohort, at the k both share (1–3), Holm-adjusted within each comparison.
+  - At k = 3 the typical person's RMSE drops by 48 % vs. 51 % (MEAN24) and 30 % vs. 40 % (SD24) in BIG IDEAs vs. CGMacros, so BIG IDEAs replicates the CGMacros effect.
+  - Pooled, calibration beats the population forest for MEAN24 from k = 1 (P = 0.014) and SD24 from k = 2 (P = 0.004), but not for fasting glucose. It beats HbA1c for MEAN24 from k = 2 and SD24 at k = 3. No other comparison reaches P < 0.05.
+  - The one-day gain of the HbA1c prior on CGMacros (observed 1.0–1.1 mg/dL) matches the size the closed-form theory predicts (0.7–1.3 mg/dL), as does its fading by k = 3 (`results/tables/a1c_prior_theory.csv`).
 
 ## How to run
 
@@ -96,10 +100,11 @@ python -m p2.cgmacros download                       # CGMacros: 657 MB zip, che
 python -m p2.cgmacros build                          # visit table -> data/processed/cgmacros_table.parquet
 
 # experiments
-python -m pytest -q tests                            # 10 tests, about 2 minutes
+python -m pytest -q tests                            # 11 tests, about 3 minutes
 python -m p2.personalise --datasets bigideas cgmacros --n-boot 1000 2>&1 | grep -v -e "sklearn.utils.parallel.delayed" -e "warnings.warn(" -e "catastrophic cancellation" -e "kurtosis(x, fisher" > results/p2_run.log
 python -m p2.simulate                                # theory check -> results/tables/simulation.csv
 python -m p2.figures                                 # figures -> results/figures, LaTeX tables -> paper/tables
+python -m p2.pooled                                  # secondary analysis (needs reliability.csv from p2.figures)
 ```
 
 The experiment fits every model for every person, target and k, and runs the bootstrap, the tests, the importance analysis, the robustness check and the drift analysis. It takes about 2 hours on a 12-thread laptop CPU with no GPU: 20 minutes for BIG IDEAs and 95 for CGMacros.
@@ -122,7 +127,8 @@ phase2/
 │   ├── models.py           variance components, shrinkage, HbA1c prior, mixed model, MERF
 │   ├── personalise.py      the experiment: calibration protocol, all models, bootstrap, tests, importance, drift
 │   ├── simulate.py         closed-form theory and its simulation check
-│   └── figures.py          figures and LaTeX tables from the saved results
+│   ├── figures.py          figures and LaTeX tables from the saved results
+│   └── pooled.py           secondary analysis: pooled two-cohort test, theory check of the HbA1c prior
 ├── tests/test_core.py      tests on synthetic data, including a leakage test
 ├── results/
 │   ├── tables/             predictions, results, comparisons, importance, drift, simulation (CSV), per dataset

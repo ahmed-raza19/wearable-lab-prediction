@@ -40,7 +40,8 @@ features. All models are scored on the same later days of people they were not t
 IDEAs (16 adults) and CGMacros (45 adults, some with type 2 diabetes). On CGMacros the base paper's model was worse
 than simply predicting the population mean. Five calibration days reduced its error by 43--60\% for fasting glucose,
 24-hour mean glucose and glucose variability (Holm-adjusted $P\le0.002$), and for mean glucose one day was already
-enough. Three CGM days beat an HbA1c test for mean glucose and variability, but not for fasting glucose. The shrunk mean
+enough. A secondary test pooling both cohorts found effects of similar size in BIG IDEAs and confirmed the gains for
+mean glucose and variability. Three CGM days beat an HbA1c test for mean glucose and variability, but not for fasting glucose. The shrunk mean
 was as accurate as MERF, and wearable and diet features did not give a reliable improvement.
 \end{abstract}
 
@@ -301,9 +302,14 @@ RMSE come from resampling \emph{people} (1,000 bootstrap replicates). We fixed t
 $P$ values are Holm-corrected~\cite{holm1979} within each planned comparison and dataset, across all targets and values
 of $k$ (9 tests per family in BIG IDEAs, 15 in CGMacros).
 
+After the main results were in, we added one secondary analysis that pools the two cohorts. For each person we take
+$x=\log(\mathrm{MSE}_a/\mathrm{MSE}_b)$, which has no units, and test the sum of the two cohort means of $x$ against
+random sign flips within each cohort (100,000 draws). We run it at the values of $k$ that both cohorts share
+($k=1,2,3$), with the same Holm correction. The per-cohort results are left as they are.
+
 \subsection{Implementation}
 The code is written in Python 3.12 with scikit-learn~\cite{sklearn} and statsmodels~\cite{statsmodels}, with random
-seed 42. Ten unit tests on synthetic data check the estimators. One of them is a leakage test: changing a person's
+seed 42. Eleven unit tests on synthetic data check the estimators. One of them is a leakage test: changing a person's
 test-day glucose must not change any of their predictions. The full experiment (every model, person, target and $k$,
 plus the bootstrap, tests, importance, robustness and drift analyses) takes about two hours on a laptop CPU (Intel Core
 i5-1245U, 16\,GB RAM, no GPU). The code and the exact commands are in the project repository.
@@ -331,7 +337,8 @@ after Holm correction ($-11.6$\,mg/dL [$-19.3$, $-5.5$], $P=0.002$; $-19.4$ [$-2
 is already enough ($-12.4$ [$-20.5$, $-4.6$], $P=0.037$), while SD24 needs two days and GLU needs four. In BIG IDEAs,
 three days reduce the error by 42\%, 38\% and 24\% (to 11.7, 7.6 and 5.7\,mg/dL). The bootstrap intervals exclude zero
 for all three targets, but with only 9--14 test people none of these comparisons survives the Holm correction
-($P\ge0.12$).
+($P\ge0.12$). The pooled analysis in \cref{sec:pooled} shows that the BIG IDEAs effects point the same way as in
+CGMacros and are of a similar size.
 
 \subsection{RQ2: shrinkage helps when days are few}
 The shrinkage weights track the reliabilities. A single day gets a weight of $w_1=0.87$ for MEAN24 in CGMacros but only
@@ -383,7 +390,10 @@ HbA1c is most useful as a prior when the calibration is shortest. In CGMacros th
 lowest one-day error of all models for every target (19.7, 18.1 and 9.4\,mg/dL; for SD24 the difference from the plain
 shrunk mean is $-1.1$ [$-1.9$, $-0.2$], $P=0.21$ after correction). By three days the benefit is gone, because the
 weight on the calibration days has grown. In BIG IDEAs, where HbA1c varies little, the prior makes no difference either
-way.
+way. This is the size of effect the theory predicts. With $\tau_a^2$ in place of $\tau^2$, \cref{eq:theory} gives
+one-day gains of 1.3, 0.7 and 0.7\,mg/dL in CGMacros, falling to 0.3, 0.1 and 0.2 by three days; we observed 1.0, 1.1
+and 1.1, and then 0.3, 0.1 and 0.0. In BIG IDEAs the predicted gain is at most 0.2\,mg/dL. We could not confirm a gain
+of about 1\,mg/dL after correction, so the prior is best seen as a small but predictable help on the first day.
 
 \subsection{Shrunk mean versus MERF and the linear mixed model}
 MERF and the simple shrunk mean were never significantly different. The largest differences were $+1.2$\,mg/dL [$0.2$,
@@ -413,6 +423,17 @@ the wearable model again made SD24 worse after one day ($P=0.003$), and calibrat
 MEAN24 and SD24 ($P=0.021$ and $0.015$). In BIG IDEAs one day reduced the population forest's error from 19.0 to
 13.7\,mg/dL for GLU and from 11.9 to 9.2 for MEAN24. For SD24 the plain personal mean was again worse than the forest
 after one day (7.6 vs.\ 6.9\,mg/dL), while both shrunk estimators were better (6.4 and 6.3).
+
+\input{tables/pooled}
+
+\subsection{Pooled secondary analysis}\label{sec:pooled}
+BIG IDEAs alone has too few people for the Holm-corrected tests, so we pooled it with CGMacros (\cref{tab:pooled}). At
+$k=3$, moving from the population forest to the personal mean lowered the typical person's RMSE by 48\% and 51\% for
+MEAN24 and by 30\% and 40\% for SD24 in BIG IDEAs and CGMacros. BIG IDEAs therefore replicates the CGMacros result in
+direction and size. Pooled, the gain is significant for MEAN24 from one day ($P=0.014$) and for SD24 from two days
+($P=0.004$), but not for GLU ($P=0.070$ at $k=3$). Against the HbA1c regression, the shrunk mean is better for MEAN24
+from two days ($P=0.026$) and for SD24 at three days ($P=0.024$), and again not for GLU. None of the other eight planned
+comparisons reached $P<0.05$ in the pooled test (smallest $P=0.14$), and that includes the HbA1c prior ($P\ge0.63$).
 
 \subsection{Comparison with the base paper}
 The central claim of the base paper, that personal models explain far more variance than population models, is even
@@ -453,7 +474,8 @@ in CGMacros), and steps in BIG IDEAs are derived from the accelerometer. For ele
 rebuild METs from calories, a method we validated on the other participants. HbA1c was measured only once, at
 enrolment, and how useful it is as a prior depends on how much it varies within a cohort. Lastly, we run ten planned
 comparisons per dataset and target. Holm's correction controls the error within each planned comparison but not across
-all of them, and the drift tests should be read as exploratory.
+all of them, and the drift tests should be read as exploratory. The pooled test was added after the main results were
+known, so it supports them but does not replace them.
 
 %=====================================================================================================
 \section{Conclusion and Future Work}

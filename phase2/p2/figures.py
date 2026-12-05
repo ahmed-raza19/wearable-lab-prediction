@@ -157,7 +157,7 @@ def importance() -> None:
         panels.append((label, imp, sig))
     # single column, printed at true size: one panel per dataset, stacked, height in proportion to the signals
     n_sig = [len(sig) for _, _, sig in panels]
-    fig, axes = plt.subplots(len(ds), 1, figsize=(3.5, 0.3 * sum(n_sig) + 1.0), squeeze=False,
+    fig, axes = plt.subplots(len(ds), 1, figsize=(3.5, 0.24 * sum(n_sig) + 0.95), squeeze=False,
                              gridspec_kw={"height_ratios": n_sig})
     for row, (label, imp, sig) in enumerate(panels):
         ax = axes[row, 0]
