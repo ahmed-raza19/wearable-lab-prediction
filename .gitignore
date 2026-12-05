@@ -9,11 +9,13 @@ venv/
 # Raw and processed data are downloaded and rebuilt by the scripts in phase1/src/data
 # (see phase1/README.md). They are large and are not redistributed here.
 phase1/data/
+phase2/data/
 
 # ---------------------------------------------------------------- LaTeX build output
 *.aux
 *.log
 !phase1/results/*.log
+!phase2/results/*.log
 *.out
 *.toc
 *.xdv
