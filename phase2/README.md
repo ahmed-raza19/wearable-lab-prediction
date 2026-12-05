@@ -64,7 +64,7 @@ RMSE in mg/dL on the same test days (lower is better). Full tables, intervals an
 | 24-h mean glucose (46, 14) | 12.4 | 12.9 | 9.7 | 9.9 | 7.6 | 7.1 |
 | 24-h glucose SD (46, 14) | 7.4 | 6.6 | 6.7 | 6.6 | 5.7 | 6.4 |
 
-P values below are Holm-adjusted paired Wilcoxon tests on per-person error, within each research question.
+P values below are Holm-adjusted paired Wilcoxon tests on per-person error, within each planned comparison and dataset (over all targets and k).
 
 - **RQ1, calibration beats the population model.**
   - On CGMacros, five calibration days cut the base-paper model's error by 43 %, 60 % and 46 % (all P ≤ 0.002). For 24-h mean glucose a single day is already enough (−12.4 mg/dL, P = 0.037).
@@ -143,7 +143,7 @@ phase2/
 | Leakage control | everything learned from data is learned on the other people; a test checks that changing a person's test-day glucose leaves their predictions unchanged |
 | Random forests | 500 trees, 1/3 of features per split, min. 5 samples per leaf (as in the base paper) |
 | MERF | EM with out-of-bag residuals, up to 10 iterations; a new person's intercept is the BLUP from their calibration days |
-| Uncertainty | 1,000 bootstrap resamples of **people**; paired Wilcoxon tests on per-person MSE, Holm-adjusted within each research question |
+| Uncertainty | 1,000 bootstrap resamples of **people**; paired Wilcoxon tests on per-person MSE, Holm-adjusted within each planned comparison and dataset |
 | Importance | grouped permutation importance (per signal) on held-out days, 30 repeats |
 | Seed | 42 |
 | Runtime | about 2 hours on a 12-thread laptop CPU, no GPU |
