@@ -1,0 +1,3 @@
+# Phase 2 uses the Phase 1 packages (same versions) plus pytest for the tests in tests/.
+-r ../phase1/requirements.txt
+pytest==9.2.0
