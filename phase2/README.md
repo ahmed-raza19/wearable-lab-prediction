@@ -48,7 +48,9 @@ python -m p2.personalise --n-boot 1000 2>&1 | grep -v -e "sklearn.utils.parallel
 python -m p2.figures                                 # figures -> results/figures, LaTeX tables -> paper/tables
 ```
 
-The first command runs all models, the bootstrap, the importance analysis and the robustness check (about 12 minutes). With scikit-learn 1.9.1 / joblib 1.6.0 the parallel random forests print a harmless notice (`sklearn.utils.parallel.delayed should be used with ...`) millions of times; the `grep -v` drops it. It does not affect any result: two full runs gave identical output files. `python -m p2.personalise --summary-only` re-scores the saved predictions without refitting any model. The paper compiles with pdfLaTeX (e.g. Overleaf, upload the `paper/` folder) or Tectonic.
+The first command runs all models, the bootstrap, the importance analysis and the robustness check (about 12 minutes). With scikit-learn 1.9.1 / joblib 1.6.0 the parallel random forests print a harmless notice (`sklearn.utils.parallel.delayed should be used with ...`) millions of times; the `grep -v` drops it. It does not affect any result: two full runs gave identical output files. `python -m p2.personalise --summary-only` re-scores the saved predictions without refitting any model.
+
+No trained weights are stored: every model is small and is refit from the data in the run above. All held-out predictions are saved in `results/tables/p2_predictions.csv` and `p2_sensitivity_predictions.csv`, so every table and figure can be rebuilt without refitting. The paper compiles with pdfLaTeX (e.g. Overleaf, upload the `paper/` folder) or Tectonic.
 
 ## Folder layout
 
