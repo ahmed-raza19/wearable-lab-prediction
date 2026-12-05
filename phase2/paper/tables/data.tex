@@ -1,15 +1,19 @@
 \begin{table}[t]
-\centering\small
-\setlength{\tabcolsep}{5pt}
-\caption{Test data, and the average shrinkage weight given to the personal mean after one ($w_1$) and three ($w_3$) calibration days.}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Test data, reliability $\rho=\tau^2/(\tau^2+\sigma^2)$ (share of variance between people) the break-even number of calibration days $\sigma^2/\tau^2$ predicted by theory, the shrinkage weight of one day $w_1$, and the share of $\tau^2$ explained by HbA1c.}
 \label{tab:data}
-\begin{tabular}{lcccc}
+\begin{tabular}{llcccccc}
 \toprule
-Target & People & Test days & $w_1$ & $w_3$ \\
+Data & Target & People & Test days & $\rho$ & Break-even $k$ & $w_1$ & HbA1c \\
 \midrule
-Fasting glucose & 9 & 25 & 0.64 & 0.84 \\
-24-h mean glucose & 14 & 46 & 0.72 & 0.89 \\
-24-h glucose SD & 14 & 46 & 0.29 & 0.55 \\
+BIG IDEAs & Fasting glucose & 9 & 25 & 0.65 & 0.53 & 0.64 & 14\% \\
+BIG IDEAs & 24-h mean glucose & 14 & 46 & 0.72 & 0.38 & 0.72 & 21\% \\
+BIG IDEAs & 24-h glucose SD & 14 & 46 & 0.30 & 2.35 & 0.29 & 40\% \\
+\addlinespace
+CGMacros & Fasting glucose & 36 & 163 & 0.76 & 0.31 & 0.77 & 67\% \\
+CGMacros & 24-h mean glucose & 42 & 193 & 0.87 & 0.15 & 0.87 & 67\% \\
+CGMacros & 24-h glucose SD & 42 & 193 & 0.70 & 0.43 & 0.70 & 63\% \\
 \bottomrule
 \end{tabular}
 \end{table}

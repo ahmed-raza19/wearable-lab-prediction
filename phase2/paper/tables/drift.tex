@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Drift after one calibration day, within person: RMSE (mg/dL) of the shrunk mean 1--2 and 5 or more days after calibration in the people with test days in both, and the change with a 95\% person-level bootstrap interval and a paired Wilcoxon $P$.}
+\label{tab:drift}
+\begin{tabular}{llcccc}
+\toprule
+Data & Target & People & 1--2 d & 5+ d & Change [95\% CI], $P$ \\
+\midrule
+BIG IDEAs & Fasting glucose & 7 & 8.0 & 12.5 & +4.5 [-0.8, +8.4], 0.30 \\
+BIG IDEAs & 24-h mean glucose & 12 & 8.4 & 10.3 & +1.9 [-1.2, +5.3], 0.52 \\
+BIG IDEAs & 24-h glucose SD & 12 & 6.2 & 6.3 & +0.1 [-2.8, +3.0], 0.57 \\
+CGMacros & Fasting glucose & 38 & 20.6 & 20.6 & -0.1 [-11.0, +11.8], 0.03 \\
+CGMacros & 24-h mean glucose & 44 & 15.9 & 19.0 & +3.2 [-1.1, +8.5], 0.07 \\
+CGMacros & 24-h glucose SD & 44 & 10.9 & 10.4 & -0.5 [-2.0, +1.1], 0.35 \\
+\bottomrule
+\end{tabular}
+\end{table}

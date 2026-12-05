@@ -1,0 +1,28 @@
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{CGMacros: test RMSE (mg/dL) on the same test days for each number of calibration days $k$. Bold: best in the column. $^{\dagger}$Base-paper model (no calibration). HbA1c regression uses one lab value and no CGM. Last row: always predicting the population mean.}
+\label{tab:rmse_cgmacros}
+\begin{tabular}{lccccccccc}
+\toprule
+ & \multicolumn{3}{c}{Fasting glucose} & \multicolumn{3}{c}{24-h mean glucose} & \multicolumn{3}{c}{24-h glucose SD} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Model & $k=1$ & $k=3$ & $k=5$ & $k=1$ & $k=3$ & $k=5$ & $k=1$ & $k=3$ & $k=5$ \\
+\midrule
+Population RF$^{\dagger}$ & 26.9 & 26.9 & 26.9 & 32.5 & 32.5 & 32.5 & 13.7 & 13.7 & 13.7 \\
+Population RF + offset & 25.9 & 20.5 & 16.6 & 21.8 & 16.8 & 14.4 & 11.8 & 8.2 & 7.8 \\
+HbA1c regression & 20.0 & 20.0 & 20.0 & 20.9 & 20.9 & 20.9 & 10.1 & 10.1 & 10.1 \\
+Mixed effects & 21.3 & 17.8 & 14.9 & 19.4 & 15.2 & 13.0 & 10.6 & 7.7 & 7.4 \\
+MERF & 20.5 & \textbf{17.2} & 14.6 & 19.3 & 14.8 & \textbf{12.7} & 10.9 & 8.0 & 7.6 \\
+Personal mean & 25.0 & 18.9 & 15.2 & 20.2 & 15.3 & 13.1 & 11.0 & 7.8 & 7.4 \\
+Personal mean + W & 24.3 & 19.4 & 14.0 & 19.3 & 14.6 & 12.8 & 12.1 & 8.2 & 7.6 \\
+Shrunk mean & 20.8 & 17.6 & 14.8 & 19.2 & 15.1 & 13.1 & 10.5 & \textbf{7.7} & 7.4 \\
+Shrunk to HbA1c & \textbf{19.7} & 17.2 & 14.9 & \textbf{18.1} & 15.1 & 13.2 & \textbf{9.4} & 7.7 & 7.4 \\
+Shrunk mean + W & 20.8 & 18.0 & \textbf{13.7} & 18.8 & 14.5 & 12.8 & 11.8 & 8.1 & 7.5 \\
+Shrunk mean + D & 22.0 & 18.8 & 14.8 & 18.8 & 14.9 & 12.9 & 11.4 & 8.0 & \textbf{7.3} \\
+Shrunk mean + W+D & 20.8 & 18.1 & 13.7 & 18.5 & \textbf{14.4} & 12.7 & 11.7 & 7.9 & 7.4 \\
+\midrule
+Population mean & 24.3 & 24.3 & 24.3 & 29.6 & 29.6 & 29.6 & 13.2 & 13.2 & 13.2 \\
+\bottomrule
+\end{tabular}
+\end{table*}
