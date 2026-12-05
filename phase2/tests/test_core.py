@@ -158,3 +158,13 @@ def test_drift_compares_the_same_people_early_and_late():
     r = drift(ps, n_boot=200, seed=0).query("model == 'Shrunk mean'").iloc[0]
     assert r["n_people"] == 20
     assert abs(r["late_minus_early"]) < 0.6
+
+
+def test_pooled_sign_flip_test_and_effect_size():
+    from p2.pooled import log_mse_ratio, rmse_change, sign_flip_p
+    pr = pd.DataFrame({"subject": ["a", "a", "b"], "y": [0.0, 0.0, 0.0], "A": [1.0, 1.0, 2.0], "B": [2.0, 2.0, 2.0]})
+    assert log_mse_ratio(pr, "A", "B") == pytest.approx([np.log(0.25), 0.0])   # a: MSE 1 vs 4, b: 4 vs 4
+    assert rmse_change(np.full(3, np.log(0.25))) == pytest.approx(-0.5)        # a quarter of the MSE = half the RMSE
+    rng = np.random.default_rng(1)
+    assert sign_flip_p([rng.normal(-0.5, 0.3, 9), rng.normal(-0.5, 0.3, 36)], n_draws=20_000) < 0.001
+    assert sign_flip_p([np.array([0.3, -0.3, 0.1, -0.1]), np.array([0.5, -0.5])], n_draws=2_000) == 1.0

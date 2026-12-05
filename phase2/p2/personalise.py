@@ -28,7 +28,7 @@ Models (W = wearable features, D = diet features; anything learned from data is 
                            calibration-day means) of the wearable features, the diet features, or both
 
 Statistics: 1,000 bootstrap resamples of people; paired Wilcoxon tests on per-person MSE for planned comparisons,
-with Holm's correction within each research question; grouped permutation importance on held-out days; drift as
+with Holm's correction within each planned comparison and dataset; grouped permutation importance on held-out days; drift as
 the within-person change in error from 1-2 to 5+ days after calibration.
 
 Usage (from the phase2 folder):
