@@ -1,18 +1,23 @@
 \begin{table}[t]
 \centering\footnotesize
-\setlength{\tabcolsep}{3pt}
-\caption{Drift after one calibration day, within person: RMSE (mg/dL) of the shrunk mean 1--2 and 5 or more days after calibration in the people with test days in both, and the change with a 95\% person-level bootstrap interval and a paired Wilcoxon $P$.}
+\setlength{\tabcolsep}{3.4pt}
+\caption{Drift after one calibration day, within person: RMSE (mg/dL) 1--2 and 5 or more days after calibration in the $n$ people with test days in both, the number whose error grew, and a paired Wilcoxon $P$ on per-person squared error (not corrected for multiplicity).}
 \label{tab:drift}
-\begin{tabular}{llcccc}
+\begin{tabular}{l@{\hspace{6pt}}cccc@{\hspace{6pt}}ccc}
 \toprule
-Data & Target & People & 1--2 d & 5+ d & Change [95\% CI], $P$ \\
+ & \multicolumn{4}{c}{Personal mean} & \multicolumn{3}{c}{Shrunk mean} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}
+Target ($n$) & 1--2\,d & 5+\,d & Worse & $P$ & 1--2\,d & 5+\,d & $P$ \\
 \midrule
-BIG IDEAs & Fasting glucose & 7 & 8.0 & 12.5 & +4.5 [-0.8, +8.4], 0.30 \\
-BIG IDEAs & 24-h mean glucose & 12 & 8.4 & 10.3 & +1.9 [-1.2, +5.3], 0.52 \\
-BIG IDEAs & 24-h glucose SD & 12 & 6.2 & 6.3 & +0.1 [-2.8, +3.0], 0.57 \\
-CGMacros & Fasting glucose & 38 & 20.6 & 20.6 & -0.1 [-11.0, +11.8], 0.03 \\
-CGMacros & 24-h mean glucose & 44 & 15.9 & 19.0 & +3.2 [-1.1, +8.5], 0.07 \\
-CGMacros & 24-h glucose SD & 44 & 10.9 & 10.4 & -0.5 [-2.0, +1.1], 0.35 \\
+\multicolumn{8}{l}{\textit{BIG IDEAs}} \\
+\quad GLU (7) & 6.6 & 12.9 & 6 & 0.03 & 8.0 & 12.5 & 0.30 \\
+\quad MEAN24 (12) & 8.6 & 10.9 & 7 & 0.47 & 8.4 & 10.3 & 0.52 \\
+\quad SD24 (12) & 8.1 & 8.1 & 6 & 0.97 & 6.2 & 6.3 & 0.57 \\
+\addlinespace
+\multicolumn{8}{l}{\textit{CGMacros}} \\
+\quad GLU (38) & 21.7 & 24.7 & 27 & 0.01 & 20.6 & 20.6 & 0.03 \\
+\quad MEAN24 (44) & 16.4 & 19.9 & 26 & 0.06 & 15.9 & 19.0 & 0.07 \\
+\quad SD24 (44) & 10.7 & 10.9 & 29 & 0.25 & 10.9 & 10.4 & 0.35 \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -78,7 +78,8 @@ def learning_curves(rel: pd.DataFrame) -> None:
             ax.plot(ks, [theory_rmse(r, k)[0] for k in ks], color="#b9b7b0", lw=3.5, alpha=0.6, zorder=1)
             for m, c in CURVES:
                 s = d[d["model"] == m].sort_values("k")
-                ax.plot(s["k"], s["RMSE"], marker="o", ms=3.5, lw=1.4, color=plotstyle.SERIES[c], label=m)
+                ax.plot(s["k"], s["RMSE"], marker="o", ms=3.5, lw=1.4, color=plotstyle.SERIES[c],
+                        label="Linear mixed model" if m == "Mixed effects" else m)
             ax.set_xticks(ks)
             ax.set_title(f"{label}: {TITLES[t]}", fontsize=8.5)
             if row == len(ds) - 1:
@@ -105,7 +106,7 @@ def comparisons() -> None:
           ("RQ5 calibration vs HbA1c", "Shrunk mean\nvs HbA1c"),
           ("RQ5 HbA1c prior", "HbA1c prior on\nshrunk mean")]
     ds = available()
-    fig, axes = plt.subplots(len(ds), 3, figsize=(7.1, 3.0 * len(ds) + 0.4), squeeze=False, sharey=True)
+    fig, axes = plt.subplots(len(ds), 3, figsize=(7.1, 2.55 * len(ds) + 0.5), squeeze=False, sharey=True)
     for row, (name, label) in enumerate(ds):
         cmp = load(name, "comparisons")
         show = _shown_k(cmp)
@@ -148,12 +149,18 @@ def importance() -> None:
     import matplotlib.pyplot as plt
     plotstyle.apply()
     ds = available()
-    fig, axes = plt.subplots(1, len(ds), figsize=(3.6 * len(ds), 2.4), squeeze=False)
-    for col, (name, label) in enumerate(ds):
+    panels = []
+    for name, label in ds:
         imp = load(name, "importance")
         imp = imp[imp["model"] == "Shrunk mean + W+D"]
-        sig = (imp.groupby("signal")["rmse_increase_mean"].max().sort_values(ascending=False).index.tolist())
-        ax = axes[0, col]
+        sig = imp.groupby("signal")["rmse_increase_mean"].max().sort_values(ascending=False).index.tolist()
+        panels.append((label, imp, sig))
+    # single column, printed at true size: one panel per dataset, stacked, height in proportion to the signals
+    n_sig = [len(sig) for _, _, sig in panels]
+    fig, axes = plt.subplots(len(ds), 1, figsize=(3.5, 0.3 * sum(n_sig) + 1.0), squeeze=False,
+                             gridspec_kw={"height_ratios": n_sig})
+    for row, (label, imp, sig) in enumerate(panels):
+        ax = axes[row, 0]
         y = np.arange(len(sig))[::-1]
         for j, t in enumerate(TARGETS):
             d = imp[imp["target"] == t].set_index("signal").reindex(sig)
@@ -161,12 +168,14 @@ def importance() -> None:
                     color=plotstyle.SERIES[j], error_kw={"lw": 0.6, "ecolor": plotstyle.TEXT_2}, label=TITLES[t])
         ax.axvline(0, color=plotstyle.TEXT_2, lw=0.8)
         ax.set_yticks(y)
-        ax.set_yticklabels(sig, fontsize=7.5)
-        ax.set_title(label, fontsize=8.5)
-        ax.set_xlabel("RMSE increase when shuffled (mg/dL)", fontsize=7.5)
+        ax.set_yticklabels(sig, fontsize=7)
+        ax.tick_params(axis="x", labelsize=7)
+        ax.set_title(label, fontsize=8)
         ax.grid(axis="y", visible=False)
-    axes[0, -1].legend(loc="lower right", fontsize=6.5)
-    fig.tight_layout()
+    axes[-1, 0].set_xlabel("RMSE increase when shuffled (mg/dL)", fontsize=7.5)
+    h, lab = axes[0, 0].get_legend_handles_labels()
+    fig.legend(h, lab, loc="lower center", ncol=3, fontsize=6.8)
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
     fig.savefig(FIGURES / "p2_importance.png")
     plt.close(fig)
 
@@ -208,7 +217,7 @@ def simulation_figure() -> None:
     sim = pd.read_csv(TABLES / "simulation.csv")
     sim = sim[sim["n_train"] == 15]
     rhos = [0.2, 0.4, 0.8]
-    fig, axes = plt.subplots(1, len(rhos), figsize=(7.1, 2.2), sharey=True)
+    fig, axes = plt.subplots(1, len(rhos), figsize=(3.5, 2.0), sharey=True)       # single column, true size
     colors = {"population mean": plotstyle.TEXT_2, "personal mean": plotstyle.SERIES[0],
               "shrunk mean": plotstyle.SERIES[1]}
     for ax, rho in zip(axes, rhos):
@@ -218,16 +227,17 @@ def simulation_figure() -> None:
             ax.plot(s["k"], s["rmse_theory"], color=c, lw=3, alpha=0.3)
             ax.plot(s["k"], s["rmse_simulated"], marker="o", ms=3.5, lw=1.2, color=c, label=m,
                     ls=":" if m == "population mean" else "-")
-        ax.set_title(rf"$\rho$ = {rho}, break-even $k$ = {(1 - rho) / rho:.2g}", fontsize=8)
-        ax.set_xlabel("calibration days $k$")
+        ax.set_title(rf"$\rho$ = {rho}" + "\n" + rf"$k^*$ = {(1 - rho) / rho:.2g}", fontsize=7.5)
         ax.set_xticks([1, 2, 3, 4, 5])
-    axes[0].set_ylabel("RMSE (units of total SD)")
+        ax.tick_params(labelsize=7)
+    axes[1].set_xlabel("calibration days $k$", fontsize=7.5)
+    axes[0].set_ylabel("RMSE (total SD)", fontsize=7.5)
     from matplotlib.lines import Line2D
     h, lab = axes[0].get_legend_handles_labels()
     h.append(Line2D([], [], color="#b9b7b0", lw=3, alpha=0.6))
-    lab.append("theory (thick line)")
-    fig.legend(h, lab, loc="lower center", ncol=4, fontsize=7)
-    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    lab.append("theory")
+    fig.legend(h, lab, loc="lower center", ncol=4, fontsize=6.5, handlelength=1.6, columnspacing=1.0)
+    fig.tight_layout(rect=(0, 0.1, 1, 1), w_pad=0.4)
     fig.savefig(FIGURES / "p2_simulation.png")
     plt.close(fig)
 
@@ -262,107 +272,119 @@ def per_person() -> None:
 
 
 # ------------------------------------------------------------------------------------------------ tables
-def rmse_tables() -> None:
-    models = MODELS
-    for name, label in available():
+SHORT = {"GLU": "GLU", "MEAN24": "MEAN24", "SD24": "SD24"}
+TABLE_ROWS = [  # (group heading, [(model, label)])
+    ("No CGM calibration", [("_null", "Population mean"), ("Population RF", r"Population RF$^{\dagger}$"),
+                            ("HbA1c regression", "HbA1c regression")]),
+    ("$k$ CGM days, no wearable", [("Personal mean", "Personal mean"), ("Shrunk mean", "Shrunk mean (proposed)"),
+                                   ("Shrunk to HbA1c", "Shrunk to HbA1c (proposed)")]),
+    ("$k$ CGM days with wearable (W) or diet (D) features",
+     [("Population RF + offset", "Population RF + offset"), ("Mixed effects", "Linear mixed model"),
+      ("MERF", "MERF"), ("Personal mean + W", "Personal mean + W"), ("Shrunk mean + W", "Shrunk mean + W"),
+      ("Shrunk mean + D", "Shrunk mean + D"), ("Shrunk mean + W+D", "Shrunk mean + W+D")]),
+]
+
+
+def _table_k(ks: list[int]) -> list[int]:
+    return [ks[0], ks[-1]]
+
+
+def rmse_table() -> None:
+    """One table with both datasets: RMSE at the smallest and largest k (all k are in the learning-curve figure)."""
+    ds = available()
+    blocks = []
+    for name, label in ds:
         res, pr = load(name, "results"), load(name, "predictions")
-        ks = sorted(res["k"].unique())
-        show = ks if len(ks) <= 3 else [ks[0], ks[2], ks[-1]]
-        ncol = len(show) * 3
-        lines = [r"\begin{table*}[t]", r"\centering\small", r"\setlength{\tabcolsep}{4.5pt}",
-                 rf"\caption{{{label}: test RMSE (mg/dL) on the same test days for each number of calibration days "
-                 r"$k$. Bold: best in the column. $^{\dagger}$Base-paper model (no calibration). HbA1c regression uses "
-                 r"one lab value and no CGM. Last row: always predicting the population mean.}", rf"\label{{tab:rmse_{name}}}",
-                 r"\begin{tabular}{l" + "c" * ncol + "}", r"\toprule",
-                 " & " + " & ".join(rf"\multicolumn{{{len(show)}}}{{c}}{{{TITLES[t]}}}" for t in TARGETS) + r" \\",
-                 "".join(rf"\cmidrule(lr){{{2 + i * len(show)}-{1 + (i + 1) * len(show)}}}" for i in range(3)),
-                 "Model & " + " & ".join([" & ".join(f"$k={k}$" for k in show)] * 3) + r" \\", r"\midrule"]
-        best = {(t, k): res[(res["target"] == t) & (res["k"] == k)]["RMSE"].min() for t in TARGETS for k in show}
-        for m in models:
-            cells = []
-            for t in TARGETS:
-                for k in show:
-                    v = res[(res["target"] == t) & (res["k"] == k) & (res["model"] == m)]["RMSE"].iloc[0]
-                    cells.append(rf"\textbf{{{v:.1f}}}" if np.isclose(v, best[(t, k)]) else f"{v:.1f}")
-            lab = m.replace("Population RF", r"Population RF$^{\dagger}$") if m == "Population RF" else m
-            lines.append(f"{lab} & " + " & ".join(cells) + r" \\")
-        null = []
+        ks = _table_k(sorted(res["k"].unique()))
+        vals = {}
         for t in TARGETS:
-            for k in show:
+            for k in ks:
+                d = res[(res["target"] == t) & (res["k"] == k)].set_index("model")["RMSE"]
                 p = pr[(pr["target"] == t) & (pr["k"] == k)]
-                null.append(f"{np.sqrt(np.mean((p['y'] - p['null']) ** 2)):.1f}")
-        lines += [r"\midrule", "Population mean & " + " & ".join(null) + r" \\",
-                  r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
-        (PT / f"rmse_{name}.tex").write_text("\n".join(lines), encoding="utf-8")
+                d.loc["_null"] = float(np.sqrt(np.mean((p["y"] - p["null"]) ** 2)))
+                vals[(t, k)] = d
+        blocks.append((label, ks, vals))
+    ncol = sum(len(TARGETS) * len(ks) for _, ks, _ in blocks)
+    spec = "l" + "@{\\hspace{8pt}}".join("c" * (len(TARGETS) * len(ks)) for _, ks, _ in blocks)
+    head1, head2, head3, rules1, rules2 = [], [], [], [], []
+    col = 2
+    for label, ks, _ in blocks:
+        w = len(TARGETS) * len(ks)
+        head1.append(rf"\multicolumn{{{w}}}{{c}}{{{label}}}")
+        rules1.append(rf"\cmidrule(lr){{{col}-{col + w - 1}}}")
+        for t in TARGETS:
+            head2.append(rf"\multicolumn{{{len(ks)}}}{{c}}{{{SHORT[t]}}}")
+            rules2.append(rf"\cmidrule(lr){{{col}-{col + len(ks) - 1}}}")
+            head3 += [f"$k{{=}}{k}$" for k in ks]
+            col += len(ks)
+    lines = [r"\begin{table*}[t]", r"\centering\footnotesize", r"\setlength{\tabcolsep}{4pt}",
+             r"\caption{Test RMSE (mg/dL) on the same test days for every number of calibration days $k$, at the "
+             r"smallest and largest $k$ of each dataset (every $k$ is shown in Fig.~\ref{fig:curve}). Bold: best in the "
+             r"column. $^{\dagger}$The base paper's model.}", r"\label{tab:rmse}",
+             r"\begin{tabular}{" + spec + "}", r"\toprule",
+             " & " + " & ".join(head1) + r" \\", "".join(rules1),
+             " & " + " & ".join(head2) + r" \\", "".join(rules2),
+             "Model & " + " & ".join(head3) + r" \\", r"\midrule"]
+    best = {(b, t, k): v[(t, k)].min() for b, (_, ks, v) in enumerate(blocks) for t in TARGETS for k in ks}
+    for g, (heading, rows) in enumerate(TABLE_ROWS):
+        if g:
+            lines.append(r"\addlinespace")
+        lines.append(rf"\multicolumn{{{ncol + 1}}}{{l}}{{\textit{{{heading}}}}} \\")
+        for m, lab in rows:
+            cells = []
+            for b, (_, ks, v) in enumerate(blocks):
+                for t in TARGETS:
+                    for k in ks:
+                        x = v[(t, k)][m]
+                        cells.append(rf"\textbf{{{x:.1f}}}" if np.isclose(x, best[(b, t, k)]) else f"{x:.1f}")
+            lines.append(rf"\quad {lab} & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
+    (PT / "rmse.tex").write_text("\n".join(lines), encoding="utf-8")
 
 
 def data_table(rel: pd.DataFrame) -> None:
-    lines = [r"\begin{table}[t]", r"\centering\footnotesize", r"\setlength{\tabcolsep}{3.5pt}",
-             r"\caption{Test data, reliability $\rho=\tau^2/(\tau^2+\sigma^2)$ (share of variance between people) "
-             r"the break-even number of calibration days $\sigma^2/\tau^2$ predicted by theory, the shrinkage "
-             r"weight of one day $w_1$, and the share of $\tau^2$ explained by HbA1c.}",
+    lines = [r"\begin{table}[t]", r"\centering\footnotesize", r"\setlength{\tabcolsep}{3.6pt}",
+             r"\caption{Test people and days, reliability $\rho=\tau^2/(\tau^2+\sigma^2)$, break-even number of "
+             r"calibration days $k^{*}=\sigma^2/\tau^2$, mean shrinkage weight of one day $w_1$, and the share of "
+             r"$\tau^2$ explained by HbA1c. Variance components use all people.}",
              r"\label{tab:data}", r"\begin{tabular}{llcccccc}", r"\toprule",
-             r"Data & Target & People & Test days & $\rho$ & Break-even $k$ & $w_1$ & HbA1c \\", r"\midrule"]
-    for name, label in available():
+             r"Data & Target & People & Days & $\rho$ & $k^{*}$ & $w_1$ & HbA1c \\", r"\midrule"]
+    for i, (name, label) in enumerate(available()):
         res, pr = load(name, "results"), load(name, "predictions")
-        for t in TARGETS:
+        if i:
+            lines.append(r"\addlinespace")
+        for j, t in enumerate(TARGETS):
             d = res[res["target"] == t].iloc[0]
             r = rel[(rel["dataset"] == name) & (rel["target"] == t)].iloc[0]
             w1 = pr[(pr["target"] == t) & (pr["k"] == pr["k"].min())]["shrink_weight"].mean()
-            lines.append(f"{label} & {TITLES[t]} & {int(d['n_people'])} & {int(d['n_test'])} & {r['rho']:.2f} & "
-                         f"{r['break_even_days']:.2f} & {w1:.2f} & {max(r['a1c_share_of_tau2'], 0):.0%} \\\\"
-                         .replace("%", r"\%"))
-        lines.append(r"\addlinespace")
-    lines = lines[:-1] + [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+            share = max(r["a1c_share_of_tau2"], 0) * 100
+            lines.append(f"{label if j == 0 else ''} & {SHORT[t]} & {int(d['n_people'])} & {int(d['n_test'])} & "
+                         f"{r['rho']:.2f} & {r['break_even_days']:.2f} & {w1:.2f} & {share:.0f}\\% \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     (PT / "data.tex").write_text("\n".join(lines), encoding="utf-8")
 
 
-def comparison_table() -> None:
-    qs = ["RQ1 calibration vs population", "RQ2 shrinkage", "RQ3 wearables on shrunk mean", "RQ4 diet on shrunk mean",
-          "RQ4 wearables on top of diet", "RQ5 calibration vs HbA1c", "RQ5 HbA1c prior", "vs MERF"]
-    lab = {"RQ1 calibration vs population": "RQ1 personal mean $-$ population RF",
-           "RQ2 shrinkage": "RQ2 shrunk $-$ personal mean", "RQ3 wearables on shrunk mean": "RQ3 shrunk+W $-$ shrunk",
-           "RQ4 diet on shrunk mean": "RQ4 shrunk+D $-$ shrunk", "RQ4 wearables on top of diet": "RQ4 shrunk+W+D $-$ shrunk+D",
-           "RQ5 calibration vs HbA1c": "RQ5 shrunk $-$ HbA1c regression",
-           "RQ5 HbA1c prior": "RQ5 shrunk to HbA1c $-$ shrunk", "vs MERF": "shrunk $-$ MERF"}
-    lines = [r"\begin{table*}[t]", r"\centering\footnotesize", r"\setlength{\tabcolsep}{3pt}",
-             r"\caption{Planned comparisons at the smallest and largest $k$: difference in RMSE (mg/dL) with 95\% "
-             r"person-level bootstrap interval; negative means the first model is better. $^{*}$Holm-adjusted "
-             r"Wilcoxon $P<0.05$.}", r"\label{tab:comparisons}", r"\begin{tabular}{l" + "cc" * 3 + "}", r"\toprule"]
-    for name, label in available():
-        cmp = load(name, "comparisons")
-        ks = sorted(cmp["k"].unique())
-        lines.append(rf"\multicolumn{{7}}{{l}}{{\textit{{{label}}}}} \\")
-        lines.append("Comparison & " + " & ".join(f"{TITLES[t]} $k={k}$" for t in TARGETS for k in (ks[0], ks[-1]))
-                     + r" \\")
-        lines.append(r"\midrule")
-        for q in qs:
-            cells = []
-            for t in TARGETS:
-                for k in (ks[0], ks[-1]):
-                    r = cmp[(cmp["question"] == q) & (cmp["target"] == t) & (cmp["k"] == k)].iloc[0]
-                    star = "$^{*}$" if r["p_holm"] < 0.05 else ""
-                    cells.append(f"{r['delta_RMSE']:+.1f} [{r['delta_ci_low']:+.1f}, {r['delta_ci_high']:+.1f}]{star}")
-            lines.append(f"{lab[q]} & " + " & ".join(cells) + r" \\")
-        lines.append(r"\addlinespace")
-    lines = lines[:-1] + [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
-    (PT / "comparisons.tex").write_text("\n".join(lines), encoding="utf-8")
-
-
 def drift_table() -> None:
-    lines = [r"\begin{table}[t]", r"\centering\footnotesize", r"\setlength{\tabcolsep}{3pt}",
-             r"\caption{Drift after one calibration day, within person: RMSE (mg/dL) of the shrunk mean 1--2 and 5 or "
-             r"more days after calibration in the people with test days in both, and the change with a 95\% "
-             r"person-level bootstrap interval and a paired Wilcoxon $P$.}",
-             r"\label{tab:drift}", r"\begin{tabular}{llcccc}", r"\toprule",
-             r"Data & Target & People & 1--2 d & 5+ d & Change [95\% CI], $P$ \\", r"\midrule"]
-    for name, label in available():
+    lines = [r"\begin{table}[t]", r"\centering\footnotesize", r"\setlength{\tabcolsep}{3.4pt}",
+             r"\caption{Drift after one calibration day, within person: RMSE (mg/dL) 1--2 and 5 or more days after "
+             r"calibration in the $n$ people with test days in both, the number whose error grew, and a paired "
+             r"Wilcoxon $P$ on per-person squared error (not corrected for multiplicity).}",
+             r"\label{tab:drift}", r"\begin{tabular}{l@{\hspace{6pt}}cccc@{\hspace{6pt}}ccc}", r"\toprule",
+             r" & \multicolumn{4}{c}{Personal mean} & \multicolumn{3}{c}{Shrunk mean} \\",
+             r"\cmidrule(lr){2-5}\cmidrule(lr){6-8}",
+             r"Target ($n$) & 1--2\,d & 5+\,d & Worse & $P$ & 1--2\,d & 5+\,d & $P$ \\", r"\midrule"]
+    for i, (name, label) in enumerate(available()):
         dr = load(name, "drift")
+        if i:
+            lines.append(r"\addlinespace")
+        lines.append(rf"\multicolumn{{8}}{{l}}{{\textit{{{label}}}}} \\")
         for t in TARGETS:
-            r = dr[(dr["target"] == t) & (dr["k"] == 1) & (dr["model"] == "Shrunk mean")].iloc[0]
-            lines.append(f"{label} & {TITLES[t]} & {int(r['n_people'])} & {r['RMSE 1-2 days']:.1f} & "
-                         f"{r['RMSE 5+ days']:.1f} & {r['late_minus_early']:+.1f} [{r['ci_low']:+.1f}, "
-                         f"{r['ci_high']:+.1f}], {r['p_value']:.2f} \\\\")
+            d = dr[(dr["target"] == t) & (dr["k"] == 1)].set_index("model")
+            a, b = d.loc["Personal mean"], d.loc["Shrunk mean"]
+            lines.append(f"\\quad {SHORT[t]} ({int(a['n_people'])}) & "
+                         f"{a['RMSE 1-2 days']:.1f} & {a['RMSE 5+ days']:.1f} & {int(a['people_worse_late'])} & "
+                         f"{a['p_value']:.2f} & {b['RMSE 1-2 days']:.1f} & {b['RMSE 5+ days']:.1f} & "
+                         f"{b['p_value']:.2f} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     (PT / "drift.tex").write_text("\n".join(lines), encoding="utf-8")
 
@@ -378,9 +400,8 @@ def main() -> None:
     drift_figure()
     simulation_figure()
     per_person()
-    rmse_tables()
+    rmse_table()
     data_table(rel)
-    comparison_table()
     drift_table()
     for p in FIGURES.glob("p2_*.png"):
         shutil.copy2(p, PF / p.name)

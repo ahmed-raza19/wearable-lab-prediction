@@ -1,19 +1,19 @@
 \begin{table}[t]
 \centering\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\caption{Test data, reliability $\rho=\tau^2/(\tau^2+\sigma^2)$ (share of variance between people) the break-even number of calibration days $\sigma^2/\tau^2$ predicted by theory, the shrinkage weight of one day $w_1$, and the share of $\tau^2$ explained by HbA1c.}
+\setlength{\tabcolsep}{3.6pt}
+\caption{Test people and days, reliability $\rho=\tau^2/(\tau^2+\sigma^2)$, break-even number of calibration days $k^{*}=\sigma^2/\tau^2$, mean shrinkage weight of one day $w_1$, and the share of $\tau^2$ explained by HbA1c. Variance components use all people.}
 \label{tab:data}
 \begin{tabular}{llcccccc}
 \toprule
-Data & Target & People & Test days & $\rho$ & Break-even $k$ & $w_1$ & HbA1c \\
+Data & Target & People & Days & $\rho$ & $k^{*}$ & $w_1$ & HbA1c \\
 \midrule
-BIG IDEAs & Fasting glucose & 9 & 25 & 0.65 & 0.53 & 0.64 & 14\% \\
-BIG IDEAs & 24-h mean glucose & 14 & 46 & 0.72 & 0.38 & 0.72 & 21\% \\
-BIG IDEAs & 24-h glucose SD & 14 & 46 & 0.30 & 2.35 & 0.29 & 40\% \\
+BIG IDEAs & GLU & 9 & 25 & 0.65 & 0.53 & 0.64 & 14\% \\
+ & MEAN24 & 14 & 46 & 0.72 & 0.38 & 0.72 & 21\% \\
+ & SD24 & 14 & 46 & 0.30 & 2.35 & 0.29 & 40\% \\
 \addlinespace
-CGMacros & Fasting glucose & 36 & 163 & 0.76 & 0.31 & 0.77 & 67\% \\
-CGMacros & 24-h mean glucose & 42 & 193 & 0.87 & 0.15 & 0.87 & 67\% \\
-CGMacros & 24-h glucose SD & 42 & 193 & 0.70 & 0.43 & 0.70 & 63\% \\
+CGMacros & GLU & 36 & 163 & 0.76 & 0.31 & 0.77 & 67\% \\
+ & MEAN24 & 42 & 193 & 0.87 & 0.15 & 0.87 & 67\% \\
+ & SD24 & 42 & 193 & 0.70 & 0.43 & 0.70 & 63\% \\
 \bottomrule
 \end{tabular}
 \end{table}
