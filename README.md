@@ -16,7 +16,7 @@ Semester project for **AI3002 Machine Learning**: a Python reproduction and exte
 | Phase | Goal | Status | Where |
 |---|---|---|---|
 | **Phase 1** | Re-implement the paper's method and compare our results with the published ones | Complete (report dated 19 Nov 2026) | [`phase1/`](phase1/) · report in [Releases](../../releases/tag/v1.0-phase1) |
-| **Phase 2** | Few-day personal calibration: how many days of personal glucose data a wristband model needs, and whether the wristband adds anything on top (IEEE-style paper) | Complete | [`phase2/`](phase2/) · paper in [`phase2/paper/`](phase2/paper/) |
+| **Phase 2** | Few-day personal calibration: how many days of personal glucose data a wristband model needs, and whether the wristband adds anything on top (IEEE-style paper) | Complete (paper dated 6 Dec 2026) | [`phase2/`](phase2/) · paper in [Releases](../../releases/tag/v2.0-phase2), LaTeX source in [`phase2/paper/`](phase2/paper/) |
 
 ## Repository structure
 
