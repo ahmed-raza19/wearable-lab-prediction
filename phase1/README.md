@@ -11,7 +11,7 @@ This folder is a Python re-implementation of the paper's main method:
 - bootstrap confidence bounds with Bonferroni correction;
 - the resting-heart-rate analysis, the monitoring-window analysis and personalised models.
 
-The compiled report is `Group74_Phase1_Report.pdf`, submitted next to this folder. Its LaTeX source is in [`report/`](report/).
+The compiled report, `Group74_Phase1_Report.pdf`, was submitted in Phase 1. Its LaTeX source is in [`report/`](report/).
 
 ## Important: what could and could not be reproduced
 
@@ -73,7 +73,7 @@ python -m pip install -r requirements.txt
    <http://ipop-data.stanford.edu/wearable_data/Stanford_Wearables_data.tar> (20.4 GB).
    `src/data/stanford_basis.py` fetches each of the 48 `Basis_*.csv` files with an HTTP range request (offsets in `stanford_tar_manifest.tsv`), reduces it to one row per minute and deletes the raw file. It resumes where it stopped if interrupted.
 2. **BIG IDEAs Lab Glycemic Variability and Wearable Device Data** (Bent *et al.*, PhysioNet, ODC-By 1.0):
-   <https://physionet.org/content/big-ideas-glycemic-wearable/>. `src/data/big_ideas.py` downloads the v1.1.2 zip from PhysioNet's AWS open-data mirror, which is far faster than physionet.org. It verifies the SHA-256 checksums and confirms that every file used is byte-identical to v1.1.3 on physionet.org (`data/processed/big_ideas/version_check_vs_1.1.3.csv`). It then streams only HR, EDA, TEMP, ACC, Dexcom and food logs out of the zip and deletes the zip.
+   <https://physionet.org/content/big-ideas-glycemic-wearable/>. `src/data/big_ideas.py` downloads the v1.1.2 zip from PhysioNet's AWS open-data mirror, which is far faster than physionet.org. It verifies the SHA-256 checksums and compares every file used with v1.1.3 on physionet.org (`data/processed/big_ideas/version_check_vs_1.1.3.csv`): all are byte-identical except four food logs, which it replaces with their v1.1.3 versions. It then streams only HR, EDA, TEMP, ACC, Dexcom and food logs out of the zip and deletes the zip.
 
 ```bash
 python -m src.data.stanford_basis --workers 4
@@ -131,7 +131,7 @@ Full numbers, figures and the claim-by-claim comparison are in `report/` (sectio
 
 ## Code provenance
 
-All code in this folder was written by the group for this project. The following are re-implemented from the authors' published R script `PaperCode.R`, not copied:
+No code in this folder was copied from another repository. The following are re-implemented from the authors' published R script `PaperCode.R`:
 - the evaluation logic: null model, R statistic, clamping at 0, Lasso feature selection followed by an OLS refit, leave-one-person-out inner folds;
 - the resting-heart-rate definitions.
 

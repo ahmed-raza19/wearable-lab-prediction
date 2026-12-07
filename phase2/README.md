@@ -77,7 +77,7 @@ P values below are Holm-adjusted paired Wilcoxon tests on per-person error, with
   - Three or more CGM days beat HbA1c for 24-h mean glucose and SD (P = 0.011 and 0.038 at k = 3), but not for fasting glucose.
   - Using HbA1c as the prior lowers the one-day error on CGMacros (e.g. glucose SD 10.5 → 9.4 mg/dL; not significant after Holm), and the benefit disappears by k = 3.
 - **Simple is enough.** The shrunk mean is as accurate as MERF everywhere. On CGMacros fasting glucose it is slightly better than the paper-style mixed model.
-- **Drift.** In the same people, the error of a one-day calibration grows over the following week. On CGMacros fasting glucose, 27 of 38 people have larger errors 5+ days later than 1–2 days later (Wilcoxon P = 0.01, before multiplicity correction). The observed learning curves lie above the theory line, which assumes a stable personal level; drift accounts for that gap.
+- **Drift.** In the same people, the error of a one-day calibration grows over the following week. On CGMacros fasting glucose, 27 of 38 people have larger errors 5+ days later than 1–2 days later (Wilcoxon P = 0.01, before multiplicity correction). For fasting and mean glucose the observed learning curves lie above the theory line, which assumes a stable personal level; drift accounts for much of that gap.
 - **Pooled secondary analysis** (added after the main results, [`p2/pooled.py`](p2/pooled.py)). Both cohorts are combined with a sign-flip test on each person's log(MSE ratio), stratified by cohort, at the k both share (1–3), Holm-adjusted within each comparison.
   - At k = 3 the typical person's RMSE drops by 48 % vs. 51 % (MEAN24) and 30 % vs. 40 % (SD24) in BIG IDEAs vs. CGMacros, so BIG IDEAs replicates the CGMacros effect.
   - Pooled, calibration beats the population forest for MEAN24 from k = 1 (P = 0.014) and SD24 from k = 2 (P = 0.004), but not for fasting glucose. It beats HbA1c for MEAN24 from k = 2 and SD24 at k = 3. No other comparison reaches P < 0.05.
@@ -107,6 +107,8 @@ python -m p2.figures                                 # figures -> results/figure
 python -m p2.pooled                                  # secondary analysis (needs reliability.csv from p2.figures)
 ```
 
+On Windows, run these commands in Git Bash. In PowerShell, leave out everything from `2>&1` onwards in the `p2.personalise` line (`grep` is not available there); the results are the same.
+
 The experiment fits every model for every person, target and k, and runs the bootstrap, the tests, the importance analysis, the robustness check and the drift analysis. It takes about 2 hours on a 12-thread laptop CPU with no GPU: 20 minutes for BIG IDEAs and 95 for CGMacros.
 
 With scikit-learn 1.9.1 / joblib 1.6.0, the parallel random forests print a harmless notice (`sklearn.utils.parallel.delayed should be used with ...`) millions of times; the `grep -v` drops it and a few numerical warnings from constant feature windows. Repeated runs give identical output files. `python -m p2.personalise --summary-only` re-scores the saved predictions without refitting any model.
@@ -134,9 +136,7 @@ phase2/
 │   ├── tables/             predictions, results, comparisons, importance, drift, simulation (CSV), per dataset
 │   ├── figures/            figures (PNG)
 │   └── p2_run.log          console output of the full run
-├── paper/                  IEEE conference paper (main.tex, figures/, tables/)
-├── prior_work_bigideas.md  survey of published work on the BIG IDEAs dataset
-└── prior_work_bigideas.bib
+└── paper/                  IEEE conference paper (main.tex, figures/, tables/)
 ```
 
 ## Settings
