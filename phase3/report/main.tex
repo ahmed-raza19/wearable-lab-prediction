@@ -5,6 +5,7 @@
 \usepackage{cite}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
+\graphicspath{{../results/figures/}{./}}
 \usepackage{booktabs}
 \usepackage{url}
 \usepackage{xcolor}
@@ -421,7 +422,7 @@ BIG IDEAs & 2 & 1, 2 & 1, 3 & 2, 3 \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{../results/figures/schedule_diagram.png}
+\includegraphics[width=\columnwidth]{schedule_diagram.png}
 \caption{The three calibration schedules on CGMacros. Every schedule uses
 the same number of days $k$ and is scored on the same test days after the
 five-visit window. Only the choice of calibration days changes.}
@@ -647,7 +648,7 @@ SD24 & 5 & weighted & 42 & 193 & 7.42 [6.09, 8.71] & 5.60 \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{../results/figures/rmse_by_schedule.png}
+\includegraphics[width=\columnwidth]{rmse_by_schedule.png}
 \caption{RMSE by schedule and $k$ for each CGMacros target, with 95\%
 bootstrap intervals over people. For GLU and MEAN24, late is lowest, spaced
 is in the middle and early is highest. For SD24 the schedules are close
@@ -761,7 +762,7 @@ H4 & SD24 & 5 & weighted $-$ unweighted & 0.03 [0.00, 0.10] & 0.3173 & no reliab
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{../results/figures/h1_h2_differences.png}
+\includegraphics[width=\columnwidth]{h1_h2_differences.png}
 \caption{H1 (spaced $-$ early) and H2 (spaced $-$ late) RMSE differences on
 CGMacros, with 95\% bootstrap intervals. Negative values favour spaced.
 Spaced tends to beat early for GLU and MEAN24 but does not beat late, which
