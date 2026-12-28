@@ -64,7 +64,7 @@ Phase 1 showed that the paper's population model cannot predict glucose for a ne
 
 ## Phase 3 in brief
 
-Phase 3: calibration scheduling study, by Abdul Samad, extending the team project. With the same k CGM calibration days, same estimator and same test days, it compares early, spaced and late schedules on CGMacros (BIG IDEAs exploratory). Spaced beats early reliably in one of six primary tests; late is at least as good as spaced throughout, so freshness rather than spread explains most of the gain. Details, limitations and exact commands in [`phase3/README.md`](phase3/README.md).
+Phase 3: calibration scheduling study, by Abdul Samad, extending the team project. With the same k CGM calibration days, same estimator and same test days, it compares early, spaced and late schedules on CGMacros (BIG IDEAs exploratory). Spaced beats early reliably in one of six primary tests; late was as good as or better than spaced for glucose level targets; this is consistent with freshness, not proof of it. In a post-hoc check removing each person's first day, the fasting-glucose spacing gain disappeared (-3.06 to +0.05 mg/dL) and the mean-glucose late-vs-early gain shrank but remained, so first-day effects may explain part of it. Details, limitations and exact commands in [`phase3/README.md`](phase3/README.md).
 
 ## Quick start
 

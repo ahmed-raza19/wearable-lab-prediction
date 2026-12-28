@@ -76,7 +76,7 @@ Hypothesis comparisons (difference = RMSE first − second; negative favours fir
 | H3 | SD24 | 3 | late − early | 0.18 [-0.89, 1.24] | 0.5938 | no reliable difference |
 | H4 | SD24 | 5 | weighted − unweighted | 0.03 [0.00, 0.10] | 0.3173 | no reliable difference |
 
-In short: H1 (spaced − early) is a win for spaced only for GLU k=2; the other five H1 tests show no reliable difference. H2 (spaced − late) is a win for late only for GLU k=3; otherwise no reliable difference, so most of the spaced gain over early is consistent with freshness rather than spread. H3 (late − early) wins for late in GLU k=2 and MEAN24 k=1,2,3. H4 (weighted − unweighted) shows no reliable difference for any target. SD24 shows no reliable difference in any H1–H4 test. BIG IDEAs and `mid` are exploratory only (see `results/comparisons.csv`); no P values are reported for them.
+In short: H1 (spaced − early) is a win for spaced only for GLU k=2; the other five H1 tests show no reliable difference. H2 (spaced − late) is a win for late only for GLU k=3; otherwise no reliable difference. Late was as good as or better than spaced for glucose level targets; this is consistent with freshness, not proof of it. In a post-hoc check removing each person's first day, the fasting-glucose spacing gain disappeared (-3.06 to +0.05 mg/dL) and the mean-glucose late-vs-early gain shrank but remained, so first-day effects may explain part of it. H3 (late − early) wins for late in GLU k=2 and MEAN24 k=1,2,3. H4 (weighted − unweighted) shows no reliable difference for any target. SD24 shows no reliable difference in any H1–H4 test. BIG IDEAs and `mid` are exploratory only (see `results/comparisons.csv`); no P values are reported for them.
 
 Figures: `results/figures/schedule_diagram.png`, `rmse_by_schedule.png`, `h1_h2_differences.png`. Demo: `demo/index.html` (aggregate numbers only).
 
@@ -95,6 +95,7 @@ cd phase2 && ../.venv/bin/python -m p2.cgmacros download && ../.venv/bin/python 
 cd phase1 && ../.venv/bin/python -m src.data.big_ideas download --parts 8 && ../.venv/bin/python -m src.data.big_ideas process --workers 4 && cd ..
 cd phase3
 ../.venv/bin/python -m p3.evaluate   # full run: writes results/*.csv and run.log
+../.venv/bin/python -m p3.posthoc_first_day   # post-hoc: writes results/posthoc_first_day.csv
 ../.venv/bin/python -m p3.figures
 ../.venv/bin/python -m p3.export_demo
 ../.venv/bin/python -m pytest -q tests
