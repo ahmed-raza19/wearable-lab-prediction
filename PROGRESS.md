@@ -1,0 +1,8 @@
+# Phase 3 progress
+
+| Step | Date | Commit | Check result | Open questions |
+|---|---|---|---|---|
+| 0.2 | 2026-12-28 | b3f3463 | Cloned (PC + VM), branch phase3, PLAN.md pushed; VM Python 3.12.3, 142 GB free, RAM 7.8 GiB; physionet.org and physionet-open.s3.amazonaws.com reachable (200). PC Python 3.13.7, so steps run on the VM. | none |
+| 0.3 | 2026-12-28 | — | venv created; pip freeze matches phase2/requirements.txt (numpy 2.5.4, pandas 3.0.6, scipy 1.18.1, scikit-learn 1.9.1, matplotlib 3.11.2, pytest 9.2.0) | none |
+| 0.4 | 2026-12-28 | — | `python -m pytest -q tests` in phase2: 11 passed in 154.94s | none |
+| 0.5 | 2026-12-28 | this commit | PROGRESS.md created | none |
