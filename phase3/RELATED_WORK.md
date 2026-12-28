@@ -19,7 +19,7 @@ happens, not *which* days at fixed k:
 - DirecNet (2006) varied number and timing of fingerstick calibrations within 24 h,
   but k changed together with timing, and the target was sensor accuracy, not
   prediction of later days.
-- Acciaroli et al. (2017) and follow-ups reduce calibration *frequency* (2/day →
+- Acciaroli et al. (2018) reduce calibration *frequency* (2/day →
   0.25/day); again k is not held fixed.
 - Dunn et al. (2021) note monitoring length and proximity to prediction date matter,
   but do not compare schedules at fixed k.
@@ -62,8 +62,8 @@ planned. (Absence of evidence from this search, not proof of absence.)
 - Split type: population leave-one-person-out and personalised models.
 - Access: abstract only.
 
-### 4. DirecNet Study Group, Diabetes Technology & Therapeutics 2006 — calibration number/timing
-- Link: https://pmc.ncbi.nlm.nih.gov/articles/PMC1483845/ (doi:10.1089/dia.2006.8.318)
+### 4. DirecNet Study Group, Diabetes Technology & Therapeutics 2006 — "Evaluation of factors affecting CGMS calibration"
+- Link: https://pubmed.ncbi.nlm.nih.gov/16800753/ (doi:10.1089/dia.2006.8.318), 8(3):318-325
 - What they did: retrospectively recalibrated CGMS varying number (3, 4, 5, 7) and
   timing of fingerstick calibrations within ~24 h; concluded timing appeared more
   important than number; calibrating during glucose stability helped. Closest
@@ -72,8 +72,8 @@ planned. (Absence of evidence from this search, not proof of absence.)
 - Split type: retrospective recalibration against laboratory reference.
 - Access: full text.
 
-### 5. Acciaroli et al., J Diabetes Sci Technol 2017 — Bayesian multiday calibration, fewer calibrations
-- Link: https://pubmed.ncbi.nlm.nih.gov/28541194/
+### 5. Acciaroli, Vettoretti, Facchinetti, Sparacino, Cobelli, IEEE Trans Biomed Eng 2018 — "Reduction of blood glucose measurements to calibrate subcutaneous glucose sensors: a Bayesian multiday framework"
+- Link: https://pubmed.ncbi.nlm.nih.gov/28541194/ (doi:10.1109/TBME.2017.2706974), 65(3):587-595
 - What they did: multiple-day sensor-variability model + Bayesian estimation reduces
   calibration frequency from 2/day to 0.25/day while improving MARD vs manufacturer
   calibration (12.83% → 11.62%). Frequency, not day choice at fixed k.
@@ -81,45 +81,35 @@ planned. (Absence of evidence from this search, not proof of absence.)
 - Split type: retrospective, progressively fewer-calibration scenarios.
 - Access: abstract only.
 
-### 6. Lei et al., Translational Medicine & Engineering 2026 — two-stage calibration-free CGM
-- Link: https://www.lumoscience.com/Journals/TME/articles/tme.2026.v1.i2.002
-- What they did: signal-level decay/depression compensation + optimisation-based
-  calibration with baseline-drift refinement; ~14 days without fingerstick calibration.
-  Reviews prior frequency-reduction work (daily → every 4 days). Drift correction,
-  not schedule choice.
-- Data: 17 subjects, 14 days continuous monitoring.
-- Split type: five-fold cross-validation.
-- Access: full text.
+### 6. Lei, Zou, Cheng, Li, Guo, Translational Medical Engineering 2026 — "A two-stage calibration algorithm for long-term fingerstick-free continuous glucose monitoring"
+- Link: https://www.lumoscience.com/Journals/TME/articles/tme.2026.v1.i2.002 (doi:10.64187/tme.2026.v1.i2.002), 1(2):16-33
+- What they did: two-stage calibration algorithm aimed at long-term
+  fingerstick-free CGM. Drift correction, not schedule choice.
+- Access: full text (new journal, vol. 1).
 
-### 7. Minimum CGM sampling duration, J Diabetes Sci Technol 2023
-- Link: https://pmc.ncbi.nlm.nih.gov/articles/PMC11874234/ (doi:10.1177/19322968231200901)
-- What they did: how many sampling days are needed for CGM summary metrics to
-  represent 90 days under suboptimal use; 14 days suffices for mean glucose / time in
-  range at >45% use. About representativeness of a window, not calibration scheduling.
+### 7. Akturk, Sakamoto, Vigers, Shah, Pyle, J Diabetes Sci Technol 2025 — "Minimum sampling duration for continuous glucose monitoring metrics to achieve representative glycemic outcomes in suboptimal continuous glucose monitor use"
+- Link: https://pmc.ncbi.nlm.nih.gov/articles/PMC11874234/ (doi:10.1177/19322968231200901), 19(2):345-351
+- What they did: minimum sampling duration for CGM metrics in users with
+  type 1 diabetes and CGM use below full wear (suboptimal, <70% over 90 days).
+  About representativeness of a window, not calibration scheduling.
 - Data: 336 real-life CGM users with type 1 diabetes, 90 days.
 - Split type: sampling-period vs full-90-day correlation.
 - Access: full text.
 
-### 8. ACCEDE trial / periodic CGM, South Africa 2026 (investment-case report)
+### 8. FIND investment-case report, South Africa, May 2026 — "Investment case for CGM access for people living with type 1 diabetes: accessing care in the public sector in South Africa"
 - Link: https://www.finddx.org/wp-content/uploads/2026/05/ACCEDE_v5_20260505.pdf
-- What they did: pragmatic RCT of continuous vs periodic CGM (2 weeks every 3 months)
-  vs SMBG in type 1 diabetes; periodic use performed similarly to continuous at
-  6 months despite fewer sensors. Intermittent wear for outcomes, not for training a
-  personalised predictor.
+- What they did: investment-case report (FIND, Diagnosis for All; no individual
+  authors named) synthesising the ACCEDE trial: continuous vs periodic CGM
+  (2 weeks every 3 months) vs SMBG in type 1 diabetes. At 6 months periodic CGM
+  gave significant HbA1c reductions vs SMBG; by 9 months neither continuous nor
+  periodic differed significantly; across analyses periodic performed similarly
+  to continuous. (Not "similarly at 6 months".) Intermittent wear for outcomes,
+  not for training a personalised predictor.
 - Data: people with type 1 diabetes in South African public sector, 9-month intervention.
 - Split type: randomised three-arm trial.
 - Access: full text (report PDF).
 
-### 9. GlucoCast technical report — personalisation vs wear-time (non-peer-reviewed)
-- Link: https://www.buzud.com/en/glucocast/technical-report
-- What they did: glucose forecasting; personalisation improves with wear-time, harmful
-  below 3 days, crossover ~7 days (1/3/7/14-day arms). Varies amount of history, not
-  which days at fixed k. Included as a recent amount-of-calibration datapoint only.
-- Data: ~10,000 subjects' CGM, 88M valid points (as reported).
-- Split type: per-patient personalisation arms vs frozen global model.
-- Access: full text (technical report, not peer-reviewed).
-
-### 10. Datasets used in Phase 3 (from Phase 2 references)
+### 9. Datasets used in Phase 3 (from Phase 2 references)
 - BIG IDEAs Lab glycemic variability and wearable device data v1.1.2, PhysioNet 2023.
   Link: https://doi.org/10.13026/zthx-5212 — dataset record, full text.
 - CGMacros v1.0.0, PhysioNet 2025. Link: https://doi.org/10.13026/3z8q-x658 —
