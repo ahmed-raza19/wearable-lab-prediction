@@ -18,3 +18,11 @@
 | 3.5 | 2026-12-28 | pending | p3/evaluate.py; hand-made unit test passed (in test_p3.py) | none |
 | 4.1 | 2026-12-28 | pending | Run twice, identical hashes; same n_test all schedules; predictions 6624 rows | none |
 | 4.2 | 2026-12-28 | pending | H1-H4 table in phase3/results/comparisons.csv | STOP |
+| 5.1 | 2026-12-28 | pending | p3/figures.py run: schedule_diagram.png 61264 B, rmse_by_schedule.png 149081 B, h1_h2_differences.png 80033 B | none |
+| 5.2 | 2026-12-28 | pending | phase3/README.md: question, design, results from CSVs, limitations, exact commands | none |
+| 5.3 | 2026-12-28 | pending | p3/export_demo.py + demo/index.html 22811 B, self-contained, no external links, aggregate only | none |
+| 5.4 | 2026-12-28 | pending | report/main.tex IEEEtran (report/preprint wording); no LaTeX compiler on VM, .tex only, page count unverified | none |
+| 6.1 | 2026-12-28 | pending | Root README Phase 3 row + section with plan's exact line | none |
+| 6.2 | 2026-12-28 | pending | Root README licence note: MIT code only; CGMacros CC BY-NC-SA 4.0; BIG IDEAs ODC-By 1.0 | none |
+| 6.3 | 2026-12-28 | — | Skipped: needs Ahmed's confirmation | Ahmed confirm |
+| 6.4 | 2026-12-28 | pending | Fresh clone of committed phase3 (763bce2) lacks steps 3-5 files (uncommitted); results CSV sha256 match run.log exactly; phase3 tests 8 passed; history scan: no data/token/secret files (only src/data code). Full rerun needs dataset downloads (not in repo) | commit then re-clone |

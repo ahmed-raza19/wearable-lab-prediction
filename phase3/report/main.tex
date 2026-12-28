@@ -1,0 +1,49 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx,booktabs,amsmath,url}
+\begin{document}
+\title{Does the Timing of Calibration Days Matter?\\A Calibration Scheduling Report}
+\author{\IEEEauthorblockN{Abdul Samad}\IEEEauthorblockA{AI3002 Machine Learning\\Extending a team project with Ahmed Raza}}
+\maketitle
+\begin{abstract}
+This report (preprint, not a published paper) tests whether, for a fixed number $k$ of continuous glucose monitor (CGM) calibration days, \emph{which} days are used changes prediction of later days. Schedules are early (first $k$), spaced (spread over a 5-visit window) and late (last $k$), with the same shrinkage estimator and identical test days. On CGMacros, spaced beats early reliably in only one of six primary tests, and late beats spaced in one; late beats early for MEAN24 at every $k$. Recency weighting shows no reliable difference. Most of the spaced gain over early is consistent with freshness rather than spread.
+\end{abstract}
+\section{Introduction}
+Phase 2 of this project showed that a person's level from their first $k$ CGM days, shrunk towards the population, predicts later days far better than a population model, and that error grows within a week (drift). That raises a scheduling question: with the same $k$ days, does timing matter? Spaced versus early is the practical comparison but mixes spread and freshness; spaced versus late separates them. Related work varies how much calibration or how often recalibration happens, not which days at fixed $k$ (see \texttt{RELATED\_WORK.md}).
+\section{Methods}
+The protocol was locked before any new result (tag \texttt{protocol-v1}). Primary dataset CGMacros v1.0.0, window $W=5$, test days are all visits after $W$, identical for every schedule; BIG IDEAs ($W=3$) is exploratory only. Targets are GLU, MEAN24 and SD24. A person is eligible with at least $W+1$ visits for the target; training uses all other people and all their visits. The estimator is the Phase 2 empirical-Bayes shrunk mean $\mu+w_k(\bar y_{cal}-\mu)$. CGMacros schedules: $k{=}2$ early $\{1,2\}$, spaced $\{1,5\}$, late $\{4,5\}$; $k{=}3$ early $\{1,2,3\}$, spaced $\{1,3,5\}$, late $\{3,4,5\}$; $k{=}1$ adds mid $\{3\}$ (exploratory). Recency weighting (visits 1--5, half-life chosen per target and held-out person from training people only) is H4. RMSE/MAE are over all test days; intervals are 1{,}000 bootstrap resamples of people (seed 42); tests are two-sided paired Wilcoxon on per-person MSE with Holm correction within each hypothesis family. A win requires Holm $P<0.05$ and $|\text{difference}|\ge1.0$ mg/dL; otherwise we write ``no reliable difference''.
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{../results/figures/schedule_diagram.png}\caption{Calibration schedules.}\end{figure}
+\section{Results}
+Table~\ref{tab:comp} gives H1--H4. H1 (spaced$-$early) wins for spaced only for GLU $k{=}2$ ($-3.06$ mg/dL, Holm $P=0.0234$); MEAN24 differences are negative but not reliable after Holm, and SD24 shows no reliable difference. H2 (spaced$-$late) wins for late only for GLU $k{=}3$ ($+1.74$, $P=0.0210$). H3 (late$-$early) wins for late for GLU $k{=}2$ and MEAN24 $k{=}1,2,3$ (up to $-7.37$ mg/dL). H4 (weighted$-$unweighted) shows no reliable difference for any target. BIG IDEAs results are exploratory, with differences and intervals only and no $P$ values.
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{../results/figures/h1_h2_differences.png}\caption{H1 and H2 differences with 95\% intervals.}\end{figure}
+\begin{table*}[t]\centering\caption{H1--H4 comparisons (CGMacros). Difference = RMSE first $-$ second, mg/dL.}\label{tab:comp}
+\begin{tabular}{llclccc}\toprule Hyp. & Target & $k$ & Comparison & Diff [95\% CI] & Holm $P$ & Verdict\\\midrule
+H1 & GLU & 2 & spaced--early & -3.06 [-6.42, 0.56] & 0.0234 & win for first \\
+H1 & GLU & 3 & spaced--early & -2.13 [-4.48, 0.43] & 0.0763 & no reliable difference \\
+H2 & GLU & 2 & spaced--late & 2.59 [0.14, 4.68] & 0.1540 & no reliable difference \\
+H2 & GLU & 3 & spaced--late & 1.74 [0.12, 3.41] & 0.0210 & win for second \\
+H3 & GLU & 1 & late--early & -3.84 [-8.64, 1.10] & 0.1538 & no reliable difference \\
+H3 & GLU & 2 & late--early & -5.64 [-8.96, -2.02] & 0.0261 & win for first \\
+H3 & GLU & 3 & late--early & -3.88 [-6.97, -0.69] & 0.0584 & no reliable difference \\
+H4 & GLU & 5 & weighted--unweighted & 0.12 [-1.44, 2.40] & 0.1045 & no reliable difference \\
+H1 & MEAN24 & 2 & spaced--early & -3.18 [-6.03, -0.51] & 0.0763 & no reliable difference \\
+H1 & MEAN24 & 3 & spaced--early & -1.97 [-3.88, -0.12] & 0.1915 & no reliable difference \\
+H2 & MEAN24 & 2 & spaced--late & 1.53 [-0.37, 3.25] & 0.4181 & no reliable difference \\
+H2 & MEAN24 & 3 & spaced--late & 1.17 [0.00, 2.31] & 0.4181 & no reliable difference \\
+H3 & MEAN24 & 1 & late--early & -7.37 [-10.67, -3.86] & 0.0001 & win for first \\
+H3 & MEAN24 & 2 & late--early & -4.70 [-7.93, -1.11] & 0.0128 & win for first \\
+H3 & MEAN24 & 3 & late--early & -3.15 [-5.39, -0.68] & 0.0327 & win for first \\
+H4 & MEAN24 & 5 & weighted--unweighted & -1.41 [-2.87, 0.15] & 0.1045 & no reliable difference \\
+H1 & SD24 & 2 & spaced--early & 0.15 [-0.96, 1.41] & 0.7302 & no reliable difference \\
+H1 & SD24 & 3 & spaced--early & 0.25 [-0.45, 0.96] & 0.7950 & no reliable difference \\
+H2 & SD24 & 2 & spaced--late & -0.14 [-1.05, 0.92] & 1.0000 & no reliable difference \\
+H2 & SD24 & 3 & spaced--late & 0.07 [-0.68, 0.86] & 1.0000 & no reliable difference \\
+H3 & SD24 & 1 & late--early & -1.00 [-3.41, 1.50] & 0.0254 & no reliable difference \\
+H3 & SD24 & 2 & late--early & 0.29 [-1.14, 1.99] & 0.5938 & no reliable difference \\
+H3 & SD24 & 3 & late--early & 0.18 [-0.89, 1.24] & 0.5938 & no reliable difference \\
+H4 & SD24 & 5 & weighted--unweighted & 0.03 [0.00, 0.10] & 0.3173 & no reliable difference \\
+\bottomrule\end{tabular}\end{table*}
+\section{Discussion and limitations}
+Freshness, not spread, explains most of the benefit: late days are at least as good as spaced days in every primary test, and reliably better in one. Practically, if a sensor can be worn later rather than longer, late calibration is favoured by these data; weighting older days down did not reliably help. Limitations: about 10 days per person, so ``spaced'' means spread over 5 days; spaced needs a longer deployment than early (sensor off and on, or worn longer); the hypothesis came from drift seen in these same datasets, so this is not an independent confirmation; CGM values are not lab glucose; small samples. A null or negative result is a valid outcome and is reported as it is.
+\section*{Acknowledgment}
+This report extends a team project with Ahmed Raza (AI3002). Code, aggregate results and the locked protocol are in the repository (branch \texttt{phase3}).
+\end{document}
