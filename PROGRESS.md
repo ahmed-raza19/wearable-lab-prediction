@@ -9,3 +9,4 @@
 | 1.1 | 2026-12-28 | — | CGMacros downloaded (626M, no checksum errors), built; `p2.datasets.cgmacros()` table (439, 96) | none |
 | 1.2 | 2026-12-28 | — | BIG IDEAs zip downloaded in 2224s (8/8 parts), processed; `p2.datasets.bigideas()` table (76, 173) | none |
 | 1.3 | 2026-12-28 | this commit | CGMacros 45 people; eligible GLU 36, MEAN24 42, SD24 42 (matches plan). BIG IDEAs 12 people; eligible GLU 7, MEAN24 11, SD24 11 | STOP |
+| 2.1 | 2026-12-28 | this commit | RELATED_WORK.md: 10 entries, all links open; no prior study tests early vs spaced vs late at fixed k | STOP |
