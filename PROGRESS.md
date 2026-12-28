@@ -11,3 +11,10 @@
 | 1.3 | 2026-12-28 | this commit | CGMacros 45 people; eligible GLU 36, MEAN24 42, SD24 42 (matches plan). BIG IDEAs 12 people; eligible GLU 7, MEAN24 11, SD24 11 | STOP |
 | 2.1 | 2026-12-28 | this commit | RELATED_WORK.md: 10 entries, all links open; no prior study tests early vs spaced vs late at fixed k | STOP |
 | 2.2 | 2026-12-28 | this commit | PROTOCOL.md = PLAN.md section 2 exactly + limitations; tag protocol-v1 pushed | STOP |
+| 3.1 | 2026-12-28 | pending | .gitignore !phase3/results/*.log; p3/schedules.py; early-only run OK | none |
+| 3.2 | 2026-12-28 | pending | Regression vs phase2 Shrunk mean: CGMacros k=1,2,3,5 max diff 5.7e-14 (2196 rows); BIG IDEAs k=1,2 max diff 1.4e-14 (234 rows). Note: stale BIG IDEAs table cache from interrupted processing gave 12 people; cache rebuilt, 16 people, eligible GLU 9/MEAN24 14/SD24 14 (corrects 1.3 counts) | none |
+| 3.3 | 2026-12-28 | pending | p3/weighting.py; h=inf vs unweighted k=5 max diff 0.0 | none |
+| 3.4 | 2026-12-28 | pending | tests/test_p3.py (a)-(g): 8 passed; phase2 tests: 11 passed | none |
+| 3.5 | 2026-12-28 | pending | p3/evaluate.py; hand-made unit test passed (in test_p3.py) | none |
+| 4.1 | 2026-12-28 | pending | Run twice, identical hashes; same n_test all schedules; predictions 6624 rows | none |
+| 4.2 | 2026-12-28 | pending | H1-H4 table in phase3/results/comparisons.csv | STOP |

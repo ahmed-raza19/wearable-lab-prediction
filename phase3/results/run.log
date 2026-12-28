@@ -1,0 +1,8 @@
+cgmacros schedules done: 5490 rows
+bigideas schedules done: 585 rows
+weighted done: 549 rows
+n_test check passed; predictions 6624 rows
+predictions.csv sha256 33148680b64959d323fc6f8ddcbbcfd7341c43958149191c4f9d837456750c35
+results.csv sha256 245b6601c2f64692ee955602019a49ce3e1146807b64208187d5775c34697ace
+comparisons.csv sha256 71bd2b05ebf0426e85cb2e4d08ec60858481c42db3800bcf8161d39aecbfff08
+half_life.csv sha256 08e16dab9f5ee3e471c388167c1f4c22ad28aa31547e068a96f77d0f050749e8
