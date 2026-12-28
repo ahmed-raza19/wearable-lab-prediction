@@ -1,49 +1,1077 @@
+% Phase 3 report (preprint, not a published paper) -- calibration scheduling study.
+% Compile with pdfLaTeX (e.g. Overleaf). Figures in ../results/figures/.
 \documentclass[conference]{IEEEtran}
-\usepackage{graphicx,booktabs,amsmath,url}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{xcolor}
+
 \begin{document}
-\title{Does the Timing of Calibration Days Matter?\\A Calibration Scheduling Report}
-\author{\IEEEauthorblockN{Abdul Samad}\IEEEauthorblockA{AI3002 Machine Learning\\Extending a team project with Ahmed Raza}}
+
+\title{Does the Timing of Calibration Days Matter? Early, Spaced and Late
+Continuous Glucose Monitoring for Personalised Glucose Prediction}
+
+\author{\IEEEauthorblockN{Ahmed Raza (24i-0026) \quad Abdul Samad (24i-0095)}
+\IEEEauthorblockA{AI3002 Machine Learning, Semester Project, Group 74\\
+Instructor: Ahmad Raza}}
+
 \maketitle
+
 \begin{abstract}
-This report (preprint, not a published paper) tests whether, for a fixed number $k$ of continuous glucose monitor (CGM) calibration days, \emph{which} days are used changes prediction of later days. Schedules are early (first $k$), spaced (spread over a 5-visit window) and late (last $k$), with the same shrinkage estimator and identical test days. On CGMacros, spaced beats early reliably in only one of six primary tests, and late beats spaced in one; late beats early for MEAN24 at every $k$. Recency weighting shows no reliable difference. Most of the spaced gain over early is consistent with freshness rather than spread.
+A person can wear a continuous glucose monitor (CGM) for a short time, learn
+their own glucose level from those days, and then predict later days without
+the sensor. Our earlier work showed that this simple idea works well: a
+personal average, pulled part of the way towards the population average,
+predicts a person's later glucose much better than a population model. But
+that work always used the \emph{first} days. It also showed that error grows
+as the prediction day moves away from the calibration days, as if a person's
+level slowly drifts. This raises a simple and practical question. If a person
+can only wear the sensor for $k$ days, does it matter \emph{which} $k$ days
+they are? We compare three choices with the same $k$, the same estimator and
+exactly the same test days: \emph{early} (the first $k$ days), \emph{spaced}
+($k$ days spread over a five-day window) and \emph{late} (the last $k$ days of
+the window). Spaced versus early is the choice a real user would face, but it
+mixes two effects, spread and freshness. Spaced versus late separates them.
+We also test recency weighting, where newer calibration days count more. The
+design was locked in a written protocol before any new result was computed.
+On CGMacros (45 adults; 36 to 42 people tested per target), spaced beat early
+reliably in only one of six primary tests (fasting glucose, $k=2$, difference
+$-3.06$~mg/dL, Holm $P=0.0234$). Late beat early for 24-hour mean glucose at
+every $k$ and for fasting glucose at $k=2$. Spaced did not beat late in any
+test, and late beat spaced once. This pattern says that most of the gain from
+spacing comes from freshness, not from spread itself. Recency weighting gave
+no reliable difference for any target, and glucose variability showed no
+reliable difference anywhere. A second dataset, BIG IDEAs, pointed the same
+way but is exploratory only. The practical message is modest but useful: if
+calibration days are limited, days close to the period you want to predict are
+worth more than days spread out for their own sake.
 \end{abstract}
+
+\begin{IEEEkeywords}
+continuous glucose monitoring, personalised models, calibration, empirical
+Bayes, wearable sensors, glucose prediction
+\end{IEEEkeywords}
+
 \section{Introduction}
-Phase 2 of this project showed that a person's level from their first $k$ CGM days, shrunk towards the population, predicts later days far better than a population model, and that error grows within a week (drift). That raises a scheduling question: with the same $k$ days, does timing matter? Spaced versus early is the practical comparison but mixes spread and freshness; spaced versus late separates them. Related work varies how much calibration or how often recalibration happens, not which days at fixed $k$ (see \texttt{RELATED\_WORK.md}).
+
+Most people learn about their metabolic health from a blood test. A blood
+test needs a clinic, a needle and a laboratory, so it happens rarely. A
+wearable sensor, in contrast, records the body all day and all night. This
+contrast is the starting point of a growing line of work: can the signals a
+person already carries on their wrist tell us about the values a laboratory
+would measure? Dunn \textit{et al.}~\cite{dunn2021} showed that smartwatch
+vital signs can predict some clinical lab values, but the more important
+finding was about personalisation. Models fitted to a single person predicted
+that person's lab values far better than one model fitted to everyone. People
+differ from each other in stable ways, and a model that knows \emph{whose}
+data it is looking at starts with a large advantage.
+
+Our project has followed this idea in three phases. In Phase~1 we
+re-implemented the Dunn \textit{et al.} pipeline in Python~\cite{phase1} and
+ran it on BIG IDEAs~\cite{bigideas,bent2021}, an open dataset in which
+participants wore both a wristband and a continuous glucose monitor (CGM). A
+population random forest could not predict glucose for a person it had not
+seen. A person's own earlier values, however, predicted their later values
+well. In Phase~2 we turned this observation into a method. A person wears a
+CGM for the first $k$ days. From those days we estimate their personal level,
+shrunk towards the population level by an amount that depends on $k$ and on
+how much people differ from each other. After that, the CGM comes off and the
+shrunk personal level predicts later days. We showed that a few calibration
+days beat the population model by a wide margin, that three days could beat a
+single HbA1c test for some targets, and that wearable and diet features added
+no reliable improvement on top of the personal level.
+
+Phase~2 also produced a quieter observation, and it is the seed of this
+paper. Error grew as the test day moved further from the calibration days.
+Within about a week, predictions based on the first days were visibly worse
+than predictions made close to those days. In plain words, a person's glucose
+level is not a fixed constant. It drifts, slowly, and old information about
+it becomes stale. This is not surprising. Sleep, food, illness, activity and
+stress all move glucose around, and some of these changes last for days. But
+the observation has a direct consequence for how calibration should be
+scheduled, and that consequence had not been tested.
+
+Suppose a health programme can give each person a CGM for only $k$ days.
+Sensors cost money, they need to be inserted and removed, and many people do
+not want to wear one for long. So $k$ is a real budget. The natural way to
+spend it, and the way Phase~2 spent it, is to use the first $k$ days in a
+row. But is that the best use of the budget? Two alternatives suggest
+themselves. The first is to \emph{spread} the days out: wear the sensor on
+day~1 and day~5 instead of days~1 and~2, for example, so that the calibration
+covers a longer stretch of the person's life and averages over more of their
+weekly routine. The second is to use the \emph{last} days of the window,
+closest to the days we want to predict, so that the information is as fresh
+as possible. If a person's level drifts, freshness should help. If a person's
+level varies from day to day around a stable mean, spread should help,
+because spread days are a more representative sample. These two stories pull
+in different directions, and only a direct comparison can tell us which one
+matters more in real data.
+
+This paper makes that comparison, carefully. The key design choice is to
+hold everything else fixed. Every schedule uses the same number of
+calibration days $k$, the same estimator, the same training people and
+exactly the same test days. Only the choice of calibration days changes. This
+sounds obvious, but it is exactly what earlier work did not do, as
+Section~II explains. Studies of calibration usually change the amount of
+calibration data, or how often recalibration happens. When both the amount
+and the timing change together, we cannot say which one caused the
+difference. Holding $k$ fixed removes that confusion.
+
+We compare three schedules. \emph{Early} uses the first $k$ visits, as in
+Phase~2. \emph{Spaced} spreads $k$ visits over a five-visit window.
+\emph{Late} uses the last $k$ visits of the window. The comparison spaced
+versus early is the practical one: it asks whether a user who spreads their
+sensor days gains anything over a user who simply wears the sensor at the
+start. But spaced days are also, on average, fresher than early days, so a
+win for spaced could be a win for freshness rather than for spread. The
+comparison spaced versus late separates the two stories, because late days
+are the freshest possible and spaced days are the most spread. Late versus
+early measures the pure freshness effect. Together, the three comparisons
+let us say not only \emph{whether} timing matters, but \emph{why}.
+
+We also test a softer version of the same idea. Instead of choosing days, a
+person could wear the sensor for the whole five-day window and weight the
+days by recency, so that newer days count more than older ones. This is a
+common response to drift in sensor calibration, and it is natural to ask
+whether it helps here. We test it with the weighting strength chosen using
+only other people, never the person being predicted, so the test stays
+honest.
+
+Our contributions are as follows.
+\begin{itemize}
+\item We ask a question that, to our knowledge, has not been tested before:
+with the same number of calibration days, the same estimator and the same
+test days, does the choice of calibration days change how well later glucose
+days are predicted?
+\item We answer it with a locked protocol. The design, hypotheses,
+statistics and decision rule were written down and tagged in the repository
+before any spaced, late or weighted result was computed. This protects the
+study from the quiet temptation to keep adjusting the analysis until it looks
+good.
+\item We separate spread from freshness. The three-way comparison shows that
+the benefit of spacing, where it appears, is mostly a freshness effect.
+\item We report the result plainly, including where there is no reliable
+difference. A schedule that does not help is still useful knowledge for
+anyone designing a calibration programme, because spread days cost more:
+the sensor must be worn longer, or taken off and put back on.
+\end{itemize}
+
+The rest of the paper is organised as follows. Section~II reviews related
+work and explains why the fixed-$k$ question was still open. Section~III
+describes the two datasets. Section~IV gives the locked design in full.
+Section~V reports the results. Section~VI discusses what they mean in
+practice. Section~VII lists the limitations honestly, and Section~VIII
+concludes.
+
+\section{Related Work}
+
+Calibration is an old topic in glucose sensing, but it is usually studied in a
+different form from ours. It helps to separate three questions that are often
+mixed together. How much calibration data is needed? How often must a sensor
+be recalibrated? And, our question, given a fixed amount of calibration,
+which days should it come from? The literature answers the first two
+questions in several ways. The third, as far as our search found, it does not
+answer at all.
+
+\subsection{Short personal calibration, then prediction}
+
+The closest work in spirit is the adaptive non-invasive CGM of Yao
+\textit{et al.}~\cite{yao2026}. Their system pairs a minimally invasive CGM
+with a non-invasive sensor based on metabolic heat. The two are worn together
+for about two days while a recurrent neural network learns the mapping for
+that person. The invasive sensor is then removed and the non-invasive sensor
+continues alone. Accuracy was reasonable over a five-day test and worse, but
+still usable, in interval use more than two months later. A variant trained
+on the first three days was also evaluated. This is a strong demonstration
+that short personal calibration can carry a sensor a long way. But the
+calibration days are always the earliest consecutive days. There is no spaced
+arm and no late arm, so the study cannot say whether different days would
+have done better. It also shows the same drift we saw: accuracy decays as
+time passes after calibration.
+
+Dunn \textit{et al.}~\cite{dunn2021}, the base paper for this project,
+studied personalised prediction of clinical lab values from smartwatch data
+over about three years. Their abstract notes that the length of monitoring
+and its proximity to the prediction date play a critical role. That sentence
+is part of the motivation for our study: if proximity matters, then the
+placement of a fixed number of monitoring days should matter too. But Dunn
+\textit{et al.} did not compare placements at a fixed number of days, and
+their personalised models used far more visits per person than a short CGM
+calibration would provide.
+
+Bent \textit{et al.}~\cite{bent2021} used smartwatch signals and food logs
+over ten days to detect personalised glucose deviations and predict
+interstitial glucose. Their study produced the BIG IDEAs dataset that we use
+as our secondary dataset~\cite{bigideas}. Again, the question was whether
+personalisation helps, not which days to personalise from.
+
+\subsection{Calibration timing and frequency in CGM sensors}
+
+An older line of work studies fingerstick calibration of CGM sensors
+themselves. The DirecNet Study Group~\cite{direcnet2006} retrospectively
+recalibrated sensor data while varying both the number and the timing of
+fingerstick calibrations within about 24 hours. Their conclusion was that
+timing appeared more important than number, and that calibrating while
+glucose was stable helped. This is the closest evidence we found that timing
+can matter more than amount. However, the number of calibrations changed
+together with their timing, the horizon was a single day, and the target was
+the accuracy of the sensor itself, not prediction of later days after the
+sensor is removed.
+
+Other work reduces how often calibration is needed. Acciaroli
+\textit{et al.}~\cite{acciaroli2017} modelled sensor variability over
+multiple days and used Bayesian estimation to cut calibration frequency from
+twice a day to once every four days, with better accuracy than the
+manufacturer's calibration. Lei \textit{et al.}~\cite{lei2026} compensate for
+signal decay and baseline drift so that a sensor can run about fourteen days
+without fingerstick calibration, and review earlier frequency-reduction work.
+These studies treat drift as a property of the sensor. In our study, drift is
+a property of the person: their glucose level itself moves. The mathematics
+of down-weighting old information is similar, which is why we test recency
+weighting, but the scheduling question is different.
+
+\subsection{How many days of CGM are enough?}
+
+A related practical question is how many days of CGM data are needed for
+summary measures, such as mean glucose or time in range, to represent a
+longer period. A study of 336 real-life CGM users found that fourteen days
+of sampling can represent ninety days for mean glucose and time in range when
+wear is reasonably complete~\cite{sampling2023}. This is about the
+representativeness of a window. It does not compare schedules for training a
+personal predictor, and its window is much longer than the five days
+available to us.
+
+Periodic CGM use has also been studied as a clinical strategy. In the ACCEDE
+trial in South Africa, people with type~1 diabetes wore a CGM continuously,
+periodically (two weeks every three months), or used fingerstick testing
+~\cite{accede2026}. Periodic use performed similarly to continuous use at six
+months while using fewer sensors. This shows that intermittent wear can be a
+sensible clinical policy. But the outcome there is diabetes management, not
+the accuracy of a personalised predictor trained on the worn days. A
+non-peer-reviewed technical report on glucose forecasting similarly varies
+the amount of personal history (1, 3, 7 and 14 days) and finds personalisation
+harmful below three days and helpful after about seven~\cite{glucocast}.
+Amount, again, not placement.
+
+\subsection{What was missing}
+
+Table~\ref{tab:related} summarises the position. Every study above varies
+how much calibration data there is, or how often it is refreshed. None holds
+the number of calibration days fixed and varies only which days they are,
+with the same estimator and the same test days. That is the gap this paper
+fills. We should be careful about the strength of this claim: it is an
+absence of evidence from our search, not proof that no such study exists
+anywhere. But the pattern is consistent enough that the comparison is worth
+making, and the answer is not obvious in advance. Spread could win because
+it samples more of a person's routine. Freshness could win because levels
+drift. Or neither could matter enough to measure with the samples we have.
+
+\begin{table}[t]
+\caption{Related work varies the amount or frequency of calibration. None
+holds the number of calibration days fixed and varies only which days they
+are.}
+\label{tab:related}
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Study & What changed & Fixed $k$? \\
+\midrule
+Yao et al.~\cite{yao2026} & training length (2--3 d) & No \\
+Dunn et al.~\cite{dunn2021} & monitoring length, proximity & No \\
+DirecNet~\cite{direcnet2006} & number and timing, 24 h & No \\
+Acciaroli et al.~\cite{acciaroli2017} & calibration frequency & No \\
+Lei et al.~\cite{lei2026} & drift correction & No \\
+Sampling study~\cite{sampling2023} & window length & No \\
+ACCEDE~\cite{accede2026} & wear schedule, outcomes & No \\
+This paper & which days, same $k$ & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Data}
+
+We use two public datasets, both from PhysioNet~\cite{physionet}. CGMacros
+is the primary dataset, because it is larger and includes people with type~2
+diabetes, whose glucose levels vary more. BIG IDEAs is secondary and
+exploratory only: it is smaller, and we report differences and intervals for
+it without $P$ values. This ordering was fixed in the protocol before any
+result was seen.
+
+\subsection{CGMacros}
+
+CGMacros version 1.0.0~\cite{cgmacros} contains 45 adults: 15 healthy, 16
+with prediabetes and 14 with type~2 diabetes. Each person wore a CGM and a
+Fitbit Sense and logged meals, for about ten days. In Phase~2 we built a
+daily table from the raw files: one row per person per day, anchored at a
+07:00 visit time, with three glucose targets. The targets are fasting
+glucose (GLU), the mean CGM glucose over the 24 hours before the visit
+(MEAN24), and the standard deviation of CGM glucose over the same 24 hours
+(SD24), a measure of glucose variability. All three are in mg/dL. The table
+has 439 rows. Two details of the Phase~2 build are worth repeating here
+because they affect data quality. First, some Fitbit files have no metabolic
+equivalent (MET) column, only activity calories; METs were rebuilt from
+calories and checked against the files that have both. Second, the watch
+books resting energy while it is off the wrist, so activity was kept only
+for minutes with a heart-rate reading. Neither detail matters directly for
+this paper, because we do not use wearable features at all. We use only the
+glucose targets. The estimator is deliberately the simplest one that Phase~2
+showed to work, so that any difference between schedules is a difference in
+the calibration days, not in a complicated model.
+
+\subsection{BIG IDEAs}
+
+BIG IDEAs version 1.1.2~\cite{bigideas,bent2021} contains 16 adults, from
+normal glucose tolerance to prediabetes, who wore an Empatica E4 wristband
+and a CGM and logged food. The Phase~1 and Phase~2 pipelines build the same
+daily table with the same three targets. People have fewer visits than in
+CGMacros, so the calibration window is shorter: three visits instead of
+five. Because the sample is small and the window is short, BIG IDEAs can
+only support an exploratory check of whether the direction of the CGMacros
+result repeats. We treat it that way throughout.
+
+\subsection{Who is tested, and on which days}
+
+For each person and each target separately, we drop visits where the target
+is missing, sort the remaining visits by date, and number them from 1. The
+calibration window is the first $W$ numbered visits, with $W=5$ for CGMacros
+and $W=3$ for BIG IDEAs. Test days are all visits after the window. A person
+is eligible to be tested for a target if they have at least $W+1$ visits for
+that target, so that there is at least one test day. Eligibility therefore
+differs by target, because missingness differs by target. In CGMacros, 36
+people are eligible for GLU and 42 each for MEAN24 and SD24, giving 163 test
+days for GLU and 193 each for MEAN24 and SD24. In BIG IDEAs, 9 people are
+eligible for GLU (25 test days) and 14 each for MEAN24 and SD24 (46 test
+days each). Table~\ref{tab:data} summarises these counts.
+
+Two features of this setup deserve emphasis. First, the test days are
+identical for every schedule, every $k$ and every comparison within a
+dataset and target. No schedule gets easier test days than another. Second,
+when we predict a person, the training data are all \emph{other} people, all
+of their visits, whether or not those people are themselves eligible. The
+held-out person contributes only their calibration days, chosen by the
+schedule, and their test days are used only for scoring. There is no leakage
+of the answer into the prediction.
+
+\begin{table}[t]
+\caption{Datasets, windows and eligible people. Eligibility is per target:
+at least $W+1$ visits with that target present.}
+\label{tab:data}
+\centering
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Dataset & Target & $W$ & People & Eligible & Test days \\
+\midrule
+CGMacros & GLU & 5 & 45 & 36 & 163 \\
+CGMacros & MEAN24 & 5 & 45 & 42 & 193 \\
+CGMacros & SD24 & 5 & 45 & 42 & 193 \\
+BIG IDEAs & GLU & 3 & 16 & 9 & 25 \\
+BIG IDEAs & MEAN24 & 3 & 16 & 14 & 46 \\
+BIG IDEAs & SD24 & 3 & 16 & 14 & 46 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Methods}
-The protocol was locked before any new result (tag \texttt{protocol-v1}). Primary dataset CGMacros v1.0.0, window $W=5$, test days are all visits after $W$, identical for every schedule; BIG IDEAs ($W=3$) is exploratory only. Targets are GLU, MEAN24 and SD24. A person is eligible with at least $W+1$ visits for the target; training uses all other people and all their visits. The estimator is the Phase 2 empirical-Bayes shrunk mean $\mu+w_k(\bar y_{cal}-\mu)$. CGMacros schedules: $k{=}2$ early $\{1,2\}$, spaced $\{1,5\}$, late $\{4,5\}$; $k{=}3$ early $\{1,2,3\}$, spaced $\{1,3,5\}$, late $\{3,4,5\}$; $k{=}1$ adds mid $\{3\}$ (exploratory). Recency weighting (visits 1--5, half-life chosen per target and held-out person from training people only) is H4. RMSE/MAE are over all test days; intervals are 1{,}000 bootstrap resamples of people (seed 42); tests are two-sided paired Wilcoxon on per-person MSE with Holm correction within each hypothesis family. A win requires Holm $P<0.05$ and $|\text{difference}|\ge1.0$ mg/dL; otherwise we write ``no reliable difference''.
-\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{../results/figures/schedule_diagram.png}\caption{Calibration schedules.}\end{figure}
+
+The design in this section was locked before any new result was computed. It
+is written in \texttt{phase3/PROTOCOL.md} in the repository and tagged
+\texttt{protocol-v1}. No spaced, late or weighted result was computed before
+that tag was pushed. We describe the design exactly as locked, including the
+decision rule, so that the reader can judge the results against promises
+made in advance rather than explanations invented afterwards.
+
+\subsection{Schedules}
+
+Table~\ref{tab:schedules} lists the calibration visits for each schedule.
+Visit numbers are the per-person, per-target numbers defined in
+Section~III. For CGMacros with $k=2$, early uses visits 1 and 2, spaced uses
+visits 1 and 5, and late uses visits 4 and 5. For $k=3$, early uses 1, 2, 3;
+spaced uses 1, 3, 5; late uses 3, 4, 5. For $k=1$ there is no meaningful
+spread, so the middle visit 3 is called \emph{mid} and treated as secondary
+and exploratory. For BIG IDEAs the window is three visits: $k=1$ compares
+visit 1 with visit 3, and $k=2$ compares early $\{1,2\}$, spaced $\{1,3\}$
+and late $\{2,3\}$. Figure~\ref{fig:schedules} shows the CGMacros schedules
+as a diagram. The picture makes the cost difference visible as well: early
+finishes calibration by visit $k$, while spaced and late require the sensor
+to be available until visit 5.
+
+\begin{table}[t]
+\caption{Calibration visits by schedule. Visit numbers are per person and
+per target, after dropping missing target values.}
+\label{tab:schedules}
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Dataset & $k$ & Early & Spaced / Mid & Late \\
+\midrule
+CGMacros & 1 & 1 & 3 (mid) & 5 \\
+CGMacros & 2 & 1, 2 & 1, 5 & 4, 5 \\
+CGMacros & 3 & 1, 2, 3 & 1, 3, 5 & 3, 4, 5 \\
+BIG IDEAs & 1 & 1 & --- & 3 \\
+BIG IDEAs & 2 & 1, 2 & 1, 3 & 2, 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../results/figures/schedule_diagram.png}
+\caption{The three calibration schedules on CGMacros. Every schedule uses
+the same number of days $k$ and is scored on the same test days after the
+five-visit window. Only the choice of calibration days changes.}
+\label{fig:schedules}
+\end{figure}
+
+\subsection{Estimator}
+
+The estimator is the one from Phase~2, unchanged. For a held-out person, let
+$\bar{y}_{\text{cal}}$ be the mean of the target over their calibration
+days. The prediction for every test day is
+\begin{equation}
+\hat{y} = \mu + w_k \left( \bar{y}_{\text{cal}} - \mu \right),
+\label{eq:pred}
+\end{equation}
+where $\mu$ is the population mean and $w_k$ is a shrinkage weight between
+0 and 1:
+\begin{equation}
+w_k = \frac{k\tau^2}{k\tau^2 + \sigma^2}.
+\label{eq:weight}
+\end{equation}
+Here $\tau^2$ is the variance between people's true levels and $\sigma^2$ is
+the day-to-day variance within a person. Both, and $\mu$, are estimated from
+the training people only, using the one-way random-effects (analysis of
+variance) estimators already in the Phase~2 code
+(\texttt{variance\_components} and \texttt{shrink\_weight} in
+\texttt{p2.models}), in the tradition of random-effects models for
+longitudinal data~\cite{laird1982} and empirical Bayes
+shrinkage~\cite{efron1973}. The intuition is simple. If people differ a lot
+from each other ($\tau^2$ large) and a person's own days are stable
+($\sigma^2$ small), then even one calibration day says a lot, and $w_k$ is
+close to 1. If people are similar and days are noisy, the personal mean is
+pulled strongly towards the population. As $k$ grows, $w_k$ grows, because
+more calibration days make the personal mean more trustworthy.
+
+We deliberately do not use HbA1c, wearable features, diet features, random
+forests or mixed-effects random forests in this study, even though Phase~2
+tested several of them. The reason is isolation. If the model were complex,
+a difference between schedules could come from how the model uses features
+on particular days. With the shrunk mean, the only thing a schedule changes
+is which days enter $\bar{y}_{\text{cal}}$. That is exactly the effect we
+want to measure, and nothing else.
+
+Before trusting the new code, we checked it against Phase~2. Early-schedule
+predictions from the new implementation must reproduce the ``Shrunk mean''
+column of the Phase~2 prediction tables, for CGMacros at $k=1,2,3,5$ and
+BIG IDEAs at $k=1,2$, matched on target, person and visit date. They do: the
+largest absolute difference is $5.7\times10^{-14}$~mg/dL on CGMacros and
+$1.4\times10^{-14}$~mg/dL on BIG IDEAs, which is floating-point noise. The
+new code is therefore the same estimator, not a re-invention of it. Synthetic
+tests also check that schedules pick the stated visits, that test days are
+identical across schedules, that changing a held-out person's test values
+changes none of their predictions, and that changing a calibration value
+does. All new tests and the eleven Phase~2 tests pass.
+
+\subsection{Recency weighting}
+
+The weighting arm uses all five CGMacros calibration visits, but weights them
+by recency. For visit $i$, let $d_i$ be the number of calendar days between
+visit $i$ and visit 5. With half-life $h$ days, the weight is
+\begin{equation}
+w_i = 2^{-d_i/h},
+\label{eq:recency}
+\end{equation}
+the weighted calibration mean is
+$\bar{y}_{\text{cal}} = \sum_i w_i y_i / \sum_i w_i$, and the effective
+number of days is
+\begin{equation}
+n_{\text{eff}} = \frac{\left(\sum_i w_i\right)^2}{\sum_i w_i^2},
+\label{eq:neff}
+\end{equation}
+which is passed to \eqref{eq:weight} in place of $k$. Equal weights give
+$n_{\text{eff}}=k$; very unequal weights give $n_{\text{eff}}$ close to 1.
+The half-life grid is $h \in \{1, 2, 4, 8, \infty\}$ days, where
+$h=\infty$ is exactly the unweighted five-day mean. We verified that
+$h=\infty$ reproduces the unweighted predictions with a maximum difference
+of exactly 0.0.
+
+The half-life is chosen separately for each target and each held-out person,
+using training people only. For each candidate $h$, we repeat the whole
+procedure inside the training set: each eligible training person is held out
+in turn, population quantities are estimated from the remaining training
+people, that person's test days are predicted, and the mean squared error is
+averaged over training people. The $h$ with the smallest average error is
+chosen; ties within $10^{-9}$ go to the larger $h$, the gentler weighting.
+The held-out person never influences their own $h$. A synthetic test checks
+this directly: changing the held-out person's values cannot change their
+chosen half-life.
+
+\subsection{Hypotheses}
+
+Four hypothesis families were locked in advance. In each comparison, the
+difference is the root mean squared error (RMSE) of the first schedule minus
+the RMSE of the second, in mg/dL, so a negative difference favours the first
+schedule.
+\begin{itemize}
+\item \textbf{H1 (primary): spaced $-$ early}, $k=2,3$ and three targets,
+six tests. Does spreading the days beat simply using the first days?
+\item \textbf{H2 (primary): spaced $-$ late}, $k=2,3$ and three targets,
+six tests. Does spread beat freshness?
+\item \textbf{H3 (secondary): late $-$ early}, $k=1,2,3$ and three targets,
+nine tests. How large is the pure freshness effect?
+\item \textbf{H4 (secondary): weighted $-$ unweighted}, three targets,
+three tests. Does recency weighting of the full window help?
+\end{itemize}
+The \emph{mid} schedule and all BIG IDEAs comparisons are exploratory. For
+them we report differences and intervals only, with no $P$ values, and we do
+not draw confirmatory conclusions from them.
+
+\subsection{Statistics and the decision rule}
+
+The main accuracy measure is RMSE over all test days, in mg/dL. We also
+report mean absolute error (MAE), which is less sensitive to a few large
+errors. Uncertainty intervals come from 1,000 bootstrap resamples of
+\emph{people}, not days, with seed 42. Resampling people respects the fact
+that days from the same person are not independent. Both schedules in a
+comparison use the same resamples, so the interval for the difference is a
+paired interval. We report 95\% percentile intervals. For $P$ values we use
+the two-sided paired Wilcoxon signed-rank test on per-person mean squared
+error; if all differences are zero, $P=1$. Within each hypothesis family,
+$P$ values are adjusted with the Holm procedure~\cite{holm1979}, which
+controls the family-wise error rate without assuming the tests are
+independent.
+
+A comparison counts as a \emph{win} only if two conditions both hold: the
+Holm-adjusted $P$ is below 0.05, and the RMSE difference is at least
+1.0~mg/dL in size. The second condition matters. With enough test days, a
+tiny difference can be statistically detectable and still be useless in
+practice. One mg/dL is a small but real amount on the scale of these targets,
+and requiring it keeps us from celebrating noise-level improvements.
+Otherwise we write ``no reliable difference''. We never write
+``equivalent'' or claim that an effect is absent: failing to detect a
+difference in a small sample is not proof that the schedules perform the
+same. The full run was executed twice and produced identical result files,
+and the number of test days is asserted to be the same for every schedule
+within each dataset and target.
+
 \section{Results}
-Table~\ref{tab:comp} gives H1--H4. H1 (spaced$-$early) wins for spaced only for GLU $k{=}2$ ($-3.06$ mg/dL, Holm $P=0.0234$); MEAN24 differences are negative but not reliable after Holm, and SD24 shows no reliable difference. H2 (spaced$-$late) wins for late only for GLU $k{=}3$ ($+1.74$, $P=0.0210$). H3 (late$-$early) wins for late for GLU $k{=}2$ and MEAN24 $k{=}1,2,3$ (up to $-7.37$ mg/dL). H4 (weighted$-$unweighted) shows no reliable difference for any target. BIG IDEAs results are exploratory, with differences and intervals only and no $P$ values.
-\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{../results/figures/h1_h2_differences.png}\caption{H1 and H2 differences with 95\% intervals.}\end{figure}
-\begin{table*}[t]\centering\caption{H1--H4 comparisons (CGMacros). Difference = RMSE first $-$ second, mg/dL.}\label{tab:comp}
-\begin{tabular}{llclccc}\toprule Hyp. & Target & $k$ & Comparison & Diff [95\% CI] & Holm $P$ & Verdict\\\midrule
-H1 & GLU & 2 & spaced--early & -3.06 [-6.42, 0.56] & 0.0234 & win for first \\
-H1 & GLU & 3 & spaced--early & -2.13 [-4.48, 0.43] & 0.0763 & no reliable difference \\
-H2 & GLU & 2 & spaced--late & 2.59 [0.14, 4.68] & 0.1540 & no reliable difference \\
-H2 & GLU & 3 & spaced--late & 1.74 [0.12, 3.41] & 0.0210 & win for second \\
-H3 & GLU & 1 & late--early & -3.84 [-8.64, 1.10] & 0.1538 & no reliable difference \\
-H3 & GLU & 2 & late--early & -5.64 [-8.96, -2.02] & 0.0261 & win for first \\
-H3 & GLU & 3 & late--early & -3.88 [-6.97, -0.69] & 0.0584 & no reliable difference \\
-H4 & GLU & 5 & weighted--unweighted & 0.12 [-1.44, 2.40] & 0.1045 & no reliable difference \\
-H1 & MEAN24 & 2 & spaced--early & -3.18 [-6.03, -0.51] & 0.0763 & no reliable difference \\
-H1 & MEAN24 & 3 & spaced--early & -1.97 [-3.88, -0.12] & 0.1915 & no reliable difference \\
-H2 & MEAN24 & 2 & spaced--late & 1.53 [-0.37, 3.25] & 0.4181 & no reliable difference \\
-H2 & MEAN24 & 3 & spaced--late & 1.17 [0.00, 2.31] & 0.4181 & no reliable difference \\
-H3 & MEAN24 & 1 & late--early & -7.37 [-10.67, -3.86] & 0.0001 & win for first \\
-H3 & MEAN24 & 2 & late--early & -4.70 [-7.93, -1.11] & 0.0128 & win for first \\
-H3 & MEAN24 & 3 & late--early & -3.15 [-5.39, -0.68] & 0.0327 & win for first \\
-H4 & MEAN24 & 5 & weighted--unweighted & -1.41 [-2.87, 0.15] & 0.1045 & no reliable difference \\
-H1 & SD24 & 2 & spaced--early & 0.15 [-0.96, 1.41] & 0.7302 & no reliable difference \\
-H1 & SD24 & 3 & spaced--early & 0.25 [-0.45, 0.96] & 0.7950 & no reliable difference \\
-H2 & SD24 & 2 & spaced--late & -0.14 [-1.05, 0.92] & 1.0000 & no reliable difference \\
-H2 & SD24 & 3 & spaced--late & 0.07 [-0.68, 0.86] & 1.0000 & no reliable difference \\
-H3 & SD24 & 1 & late--early & -1.00 [-3.41, 1.50] & 0.0254 & no reliable difference \\
-H3 & SD24 & 2 & late--early & 0.29 [-1.14, 1.99] & 0.5938 & no reliable difference \\
-H3 & SD24 & 3 & late--early & 0.18 [-0.89, 1.24] & 0.5938 & no reliable difference \\
-H4 & SD24 & 5 & weighted--unweighted & 0.03 [0.00, 0.10] & 0.3173 & no reliable difference \\
-\bottomrule\end{tabular}\end{table*}
-\section{Discussion and limitations}
-Freshness, not spread, explains most of the benefit: late days are at least as good as spaced days in every primary test, and reliably better in one. Practically, if a sensor can be worn later rather than longer, late calibration is favoured by these data; weighting older days down did not reliably help. Limitations: about 10 days per person, so ``spaced'' means spread over 5 days; spaced needs a longer deployment than early (sensor off and on, or worn longer); the hypothesis came from drift seen in these same datasets, so this is not an independent confirmation; CGM values are not lab glucose; small samples. A null or negative result is a valid outcome and is reported as it is.
+
+We report CGMacros first, because it is the primary dataset and carries the
+hypothesis tests. BIG IDEAs follows as an exploratory check. Every number in
+this section comes from the result files \texttt{results.csv},
+\texttt{comparisons.csv} and \texttt{half\_life.csv} produced by the locked
+run.
+
+\subsection{Accuracy by schedule on CGMacros}
+
+Table~\ref{tab:rmse-cg} gives RMSE and MAE for every target, $k$ and
+schedule on CGMacros, and Figure~\ref{fig:rmse} plots the RMSE values with
+their intervals. Three patterns are visible before any test is applied.
+First, for fasting glucose (GLU) and 24-hour mean glucose (MEAN24), late is
+the most accurate schedule at every $k$, spaced is in the middle, and early
+is worst. The gaps are not small. At $k=2$ for MEAN24, RMSE falls from
+16.81~mg/dL (early) to 13.63 (spaced) to 12.10 (late). At $k=2$ for GLU, it
+falls from 20.35 to 17.29 to 14.70. Second, more calibration days help, but
+with diminishing returns, and freshness can beat quantity: for MEAN24, a
+single late day (RMSE 11.86) is more accurate than three early days (15.13)
+and even than the unweighted mean of all five days (13.10). For GLU, two
+late days (14.70) beat five unweighted days (14.83). Third, glucose
+variability (SD24) behaves differently. Its RMSE values are close together
+across schedules, roughly 7.4 to 10.5~mg/dL depending on $k$, with no
+consistent ordering. A person's variability seems to be a more stable trait
+than their level, or at least a trait whose recent value says less about its
+future value.
+
+The \emph{mid} schedule at $k=1$ is interesting as a single point between
+early and late. For MEAN24, mid (13.86) sits between early (19.23) and late
+(11.86), closer to late. For SD24, mid (7.98) is the most accurate single
+day, better than both early (10.52) and late (9.53). These are exploratory
+numbers without $P$ values, and the GLU mid interval is very wide
+[10.80, 30.66], so we do not lean on them. But the MEAN24 ordering is what a
+freshness story predicts: the closer the single day is to the test period,
+the better it predicts.
+
+\begin{table*}[t]
+\caption{CGMacros accuracy by target, number of calibration days $k$ and
+schedule. RMSE and MAE in mg/dL over all test days; intervals are 95\%
+bootstrap intervals over people (1,000 resamples, seed 42). Test days are
+identical for every schedule within a target.}
+\label{tab:rmse-cg}
+\centering
+\small
+\begin{tabular}{@{}ll lrrrlr@{}}
+\toprule
+Target & $k$ & Schedule & People & Test days & RMSE [95\% CI] & MAE \\
+\midrule
+GLU & 1 & early & 36 & 163 & 20.79 [15.39, 26.12] & 14.77 \\
+GLU & 1 & late & 36 & 163 & 16.95 [12.40, 21.42] & 11.57 \\
+GLU & 1 & mid & 36 & 163 & 20.02 [10.80, 30.66] & 11.72 \\
+GLU & 2 & early & 36 & 163 & 20.35 [15.48, 25.26] & 14.84 \\
+GLU & 2 & late & 36 & 163 & 14.70 [11.04, 18.23] & 10.27 \\
+GLU & 2 & spaced & 36 & 163 & 17.29 [12.74, 21.78] & 11.96 \\
+GLU & 3 & early & 36 & 163 & 17.55 [13.45, 21.74] & 12.85 \\
+GLU & 3 & late & 36 & 163 & 13.67 [10.35, 17.03] & 9.46 \\
+GLU & 3 & spaced & 36 & 163 & 15.42 [11.56, 19.22] & 10.86 \\
+GLU & 5 & unweighted & 36 & 163 & 14.83 [11.28, 18.47] & 10.63 \\
+GLU & 5 & weighted & 36 & 163 & 14.96 [10.55, 19.28] & 10.13 \\
+MEAN24 & 1 & early & 42 & 193 & 19.23 [14.94, 23.90] & 14.51 \\
+MEAN24 & 1 & late & 42 & 193 & 11.86 [9.45, 14.30] & 8.65 \\
+MEAN24 & 1 & mid & 42 & 193 & 13.86 [10.39, 17.36] & 9.45 \\
+MEAN24 & 2 & early & 42 & 193 & 16.81 [12.10, 22.40] & 12.09 \\
+MEAN24 & 2 & late & 42 & 193 & 12.10 [9.34, 14.96] & 8.47 \\
+MEAN24 & 2 & spaced & 42 & 193 & 13.63 [11.00, 16.68] & 10.08 \\
+MEAN24 & 3 & early & 42 & 193 & 15.13 [10.87, 19.85] & 10.83 \\
+MEAN24 & 3 & late & 42 & 193 & 11.98 [9.18, 14.89] & 8.24 \\
+MEAN24 & 3 & spaced & 42 & 193 & 13.15 [10.47, 16.11] & 9.65 \\
+MEAN24 & 5 & unweighted & 42 & 193 & 13.10 [9.72, 17.00] & 9.14 \\
+MEAN24 & 5 & weighted & 42 & 193 & 11.69 [9.05, 14.41] & 8.18 \\
+SD24 & 1 & early & 42 & 193 & 10.52 [8.42, 12.52] & 8.02 \\
+SD24 & 1 & late & 42 & 193 & 9.53 [6.67, 12.62] & 6.13 \\
+SD24 & 1 & mid & 42 & 193 & 7.98 [6.62, 9.24] & 5.93 \\
+SD24 & 2 & early & 42 & 193 & 8.39 [6.99, 9.63] & 6.52 \\
+SD24 & 2 & late & 42 & 193 & 8.69 [6.74, 10.88] & 6.23 \\
+SD24 & 2 & spaced & 42 & 193 & 8.55 [6.86, 10.37] & 6.26 \\
+SD24 & 3 & early & 42 & 193 & 7.71 [6.39, 8.85] & 5.82 \\
+SD24 & 3 & late & 42 & 193 & 7.89 [6.19, 9.61] & 5.67 \\
+SD24 & 3 & spaced & 42 & 193 & 7.96 [6.50, 9.36] & 5.84 \\
+SD24 & 5 & unweighted & 42 & 193 & 7.38 [6.09, 8.63] & 5.59 \\
+SD24 & 5 & weighted & 42 & 193 & 7.42 [6.09, 8.71] & 5.60 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../results/figures/rmse_by_schedule.png}
+\caption{RMSE by schedule and $k$ for each CGMacros target, with 95\%
+bootstrap intervals over people. For GLU and MEAN24, late is lowest, spaced
+is in the middle and early is highest. For SD24 the schedules are close
+together with no consistent ordering.}
+\label{fig:rmse}
+\end{figure}
+
+\subsection{Primary hypotheses: does spacing help, and why?}
+
+Table~\ref{tab:hyp} gives all H1--H4 comparisons, and
+Figure~\ref{fig:diff} plots the H1 and H2 differences. Consider H1 first:
+spaced minus early. Five of the six differences are negative, meaning spaced
+was more accurate, and the sizes are meaningful: $-3.06$ and $-2.13$~mg/dL
+for GLU at $k=2,3$, and $-3.18$ and $-1.97$ for MEAN24. But under the locked
+decision rule, only one of the six is a win: GLU at $k=2$ (difference
+$-3.06$~mg/dL, 95\% CI $[-6.42, 0.56]$, Holm $P=0.0234$). The MEAN24
+differences have intervals that exclude zero, yet their Holm-adjusted $P$
+values (0.0763 and 0.1915) do not pass 0.05, so by our own rule they are
+``no reliable difference''. We report them that way even though the point
+estimates look encouraging. A rule that is bent when it gives an unwelcome
+answer is not a rule. For SD24, the H1 differences are near zero (0.15 and
+0.25~mg/dL) with large $P$ values: no reliable difference, and no sign of a
+hidden effect either.
+
+H2, spaced minus late, is the comparison that separates spread from
+freshness. If spread itself were valuable, spaced should beat late, because
+spaced days cover more of the person's routine. It never does. All four
+GLU and MEAN24 differences are positive, meaning late was more accurate:
+2.59 and 1.74~mg/dL for GLU, 1.53 and 1.17 for MEAN24. One is a win for
+late under the locked rule (GLU, $k=3$: difference 1.74~mg/dL, CI
+$[0.12, 3.41]$, Holm $P=0.0210$). The others are no reliable difference.
+For SD24 the H2 differences are tiny ($-0.14$ and 0.07). The honest summary
+of H1 and H2 together is this: spacing the days tends to help compared with
+using the first days, but the help is explained by the spaced days being
+fresher. When spaced is compared with the freshest possible days, the
+advantage disappears and, in one case, reverses.
+
+\subsection{Freshness on its own, and recency weighting}
+
+H3 compares late with early directly, the purest freshness contrast. Here
+the evidence is strongest. For MEAN24, late wins at every $k$: differences
+of $-7.37$ ($k=1$, Holm $P=0.0001$), $-4.70$ ($k=2$, $P=0.0128$) and $-3.15$
+mg/dL ($k=3$, $P=0.0327$). These are large effects. A single fresh day
+predicts mean glucose more than 7~mg/dL better, in RMSE, than a single early
+day. For GLU, late wins at $k=2$ ($-5.64$~mg/dL, $P=0.0261$); at $k=1$ and
+$k=3$ the differences are also large ($-3.84$ and $-3.88$) but do not pass
+the Holm threshold ($P=0.1538$ and $0.0584$), so they are no reliable
+difference by the locked rule. For SD24, no H3 test is a win; the $k=1$
+difference is $-1.00$~mg/dL with Holm $P=0.0254$, but its exact size is
+below the 1.0~mg/dL condition, so the verdict under the locked rule is no
+reliable difference. Variability, again, does not follow the freshness pattern.
+
+H4 tests recency weighting of all five days. The chosen half-lives, selected
+using training people only, already tell a story. For MEAN24, the shortest
+half-life on the grid, $h=1$ day, was chosen for all 42 people. For GLU,
+$h=2$ days was chosen for 33 of 36 people. For SD24, $h=\infty$, meaning no
+weighting at all, was chosen for 41 of 42 people. In other words, the
+training data itself says that recent days should count much more for level
+targets, and not at all for variability. Yet the weighted predictions do not
+reliably beat the unweighted five-day mean. The differences are 0.12~mg/dL
+for GLU, $-1.41$ for MEAN24 and 0.03 for SD24, with Holm $P$ values 0.1045,
+0.1045 and 0.3173: no reliable difference for any target. The MEAN24 point
+estimate favours weighting and matches the half-life story, but it does not
+pass the locked rule. One reason may be that weighting all five days still
+includes the stale early days, only down-weighted, while the late schedule
+discards them entirely. Another is that five days of data, however weighted,
+cannot beat the freshness of the last two or three days by much. Either way,
+the simple act of choosing fresh days did at least as well as the softer
+mathematical version.
+
+\begin{table*}[t]
+\caption{Hypothesis comparisons on CGMacros. Difference is RMSE of the first
+schedule minus RMSE of the second (mg/dL); negative favours the first.
+Intervals are paired 95\% bootstrap intervals over people. $P$ values are
+Holm-adjusted within each hypothesis family. A win requires Holm $P<0.05$
+and a difference of at least 1.0~mg/dL.}
+\label{tab:hyp}
+\centering
+\small
+\begin{tabular}{@{}lll lrlrl@{}}
+\toprule
+Hyp. & Target & $k$ & Comparison & Diff.\ [95\% CI] & Holm $P$ & Verdict \\
+\midrule
+H1 & GLU & 2 & spaced $-$ early & -3.06 [-6.42, 0.56] & 0.0234 & win, first \\
+H1 & GLU & 3 & spaced $-$ early & -2.13 [-4.48, 0.43] & 0.0763 & no reliable difference \\
+H1 & MEAN24 & 2 & spaced $-$ early & -3.18 [-6.03, -0.51] & 0.0763 & no reliable difference \\
+H1 & MEAN24 & 3 & spaced $-$ early & -1.97 [-3.88, -0.12] & 0.1915 & no reliable difference \\
+H1 & SD24 & 2 & spaced $-$ early & 0.15 [-0.96, 1.41] & 0.7302 & no reliable difference \\
+H1 & SD24 & 3 & spaced $-$ early & 0.25 [-0.45, 0.96] & 0.7950 & no reliable difference \\
+H2 & GLU & 2 & spaced $-$ late & 2.59 [0.14, 4.68] & 0.1540 & no reliable difference \\
+H2 & GLU & 3 & spaced $-$ late & 1.74 [0.12, 3.41] & 0.0210 & win, second \\
+H2 & MEAN24 & 2 & spaced $-$ late & 1.53 [-0.37, 3.25] & 0.4181 & no reliable difference \\
+H2 & MEAN24 & 3 & spaced $-$ late & 1.17 [0.00, 2.31] & 0.4181 & no reliable difference \\
+H2 & SD24 & 2 & spaced $-$ late & -0.14 [-1.05, 0.92] & 1.0000 & no reliable difference \\
+H2 & SD24 & 3 & spaced $-$ late & 0.07 [-0.68, 0.86] & 1.0000 & no reliable difference \\
+H3 & GLU & 1 & late $-$ early & -3.84 [-8.64, 1.10] & 0.1538 & no reliable difference \\
+H3 & GLU & 2 & late $-$ early & -5.64 [-8.96, -2.02] & 0.0261 & win, first \\
+H3 & GLU & 3 & late $-$ early & -3.88 [-6.97, -0.69] & 0.0584 & no reliable difference \\
+H3 & MEAN24 & 1 & late $-$ early & -7.37 [-10.67, -3.86] & 0.0001 & win, first \\
+H3 & MEAN24 & 2 & late $-$ early & -4.70 [-7.93, -1.11] & 0.0128 & win, first \\
+H3 & MEAN24 & 3 & late $-$ early & -3.15 [-5.39, -0.68] & 0.0327 & win, first \\
+H3 & SD24 & 1 & late $-$ early & -1.00 [-3.41, 1.50] & 0.0254 & no reliable difference \\
+H3 & SD24 & 2 & late $-$ early & 0.29 [-1.14, 1.99] & 0.5938 & no reliable difference \\
+H3 & SD24 & 3 & late $-$ early & 0.18 [-0.89, 1.24] & 0.5938 & no reliable difference \\
+H4 & GLU & 5 & weighted $-$ unweighted & 0.12 [-1.44, 2.40] & 0.1045 & no reliable difference \\
+H4 & MEAN24 & 5 & weighted $-$ unweighted & -1.41 [-2.87, 0.15] & 0.1045 & no reliable difference \\
+H4 & SD24 & 5 & weighted $-$ unweighted & 0.03 [0.00, 0.10] & 0.3173 & no reliable difference \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../results/figures/h1_h2_differences.png}
+\caption{H1 (spaced $-$ early) and H2 (spaced $-$ late) RMSE differences on
+CGMacros, with 95\% bootstrap intervals. Negative values favour spaced.
+Spaced tends to beat early for GLU and MEAN24 but does not beat late, which
+points to freshness rather than spread as the active ingredient.}
+\label{fig:diff}
+\end{figure}
+
+\subsection{Exploratory results: BIG IDEAs and mid}
+
+Table~\ref{tab:rmse-bi} gives BIG IDEAs accuracy by schedule, and
+Table~\ref{tab:expl} gives all exploratory differences, including the
+CGMacros \emph{mid} comparisons. No $P$ values are reported for these, by
+design. The direction matches CGMacros. For MEAN24 at $k=2$, spaced beats
+early by $-2.01$~mg/dL (CI $[-3.32, -0.75]$) and late beats early by $-1.93$
+(CI $[-3.14, -0.80]$), while spaced versus late is $-0.08$ (CI
+$[-1.21, 0.87]$): the same freshness pattern in miniature. For GLU, late
+beats early by $-1.95$ at $k=1$ and $-1.22$ at $k=2$, with wide intervals,
+and spaced versus early at $k=2$ is $-0.10$, essentially flat. For SD24 all
+differences are small. With 9 to 14 people, these numbers can only be a
+consistency check, but they do not contradict the primary result, and the
+MEAN24 pattern repeats in a different cohort with a different device. The
+CGMacros \emph{mid} differences were discussed above: mid sits between
+early and late for MEAN24, and is the best single day for SD24, both
+exploratory.
+
+\begin{table}[t]
+\caption{BIG IDEAs accuracy by schedule (exploratory). RMSE and MAE in
+mg/dL; 95\% bootstrap intervals over people.}
+\label{tab:rmse-bi}
+\centering
+\footnotesize
+\begin{tabular}{@{}ll lrrrlr@{}}
+\toprule
+Target & $k$ & Sched. & Ppl. & Test & RMSE [95\% CI] & MAE \\
+\midrule
+GLU & 1 & early & 9 & 25 & 14.67 [10.43, 19.26] & 11.71 \\
+GLU & 1 & late & 9 & 25 & 12.72 [7.52, 18.37] & 9.35 \\
+GLU & 2 & early & 9 & 25 & 12.74 [9.80, 15.91] & 10.24 \\
+GLU & 2 & late & 9 & 25 & 11.53 [8.11, 15.15] & 8.94 \\
+GLU & 2 & spaced & 9 & 25 & 12.64 [8.62, 16.70] & 9.98 \\
+MEAN24 & 1 & early & 14 & 46 & 9.73 [8.03, 11.00] & 8.17 \\
+MEAN24 & 1 & late & 14 & 46 & 7.48 [5.38, 9.24] & 5.85 \\
+MEAN24 & 2 & early & 14 & 46 & 9.45 [7.86, 10.75] & 8.05 \\
+MEAN24 & 2 & late & 14 & 46 & 7.53 [6.08, 8.78] & 6.14 \\
+MEAN24 & 2 & spaced & 14 & 46 & 7.44 [6.10, 8.65] & 6.32 \\
+SD24 & 1 & early & 14 & 46 & 6.73 [4.63, 9.02] & 4.99 \\
+SD24 & 1 & late & 14 & 46 & 6.53 [5.00, 8.16] & 5.16 \\
+SD24 & 2 & early & 14 & 46 & 6.50 [4.42, 8.72] & 4.74 \\
+SD24 & 2 & late & 14 & 46 & 6.13 [4.53, 7.80] & 4.62 \\
+SD24 & 2 & spaced & 14 & 46 & 6.19 [4.47, 8.04] & 4.64 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\caption{Exploratory differences (RMSE first $-$ second, mg/dL) with 95\%
+bootstrap intervals. No $P$ values are reported for exploratory comparisons,
+by the locked protocol.}
+\label{tab:expl}
+\centering
+\small
+\begin{tabular}{@{}lll lr@{}}
+\toprule
+Dataset & Target & $k$ & Comparison & Diff.\ [95\% CI] \\
+\midrule
+bigideas & GLU & 2 & spaced $-$ early & -0.10 [-2.10, 1.43] \\
+bigideas & GLU & 2 & spaced $-$ late & 1.11 [-0.43, 3.45] \\
+bigideas & GLU & 1 & late $-$ early & -1.95 [-6.51, 1.91] \\
+bigideas & GLU & 2 & late $-$ early & -1.22 [-3.62, 0.99] \\
+bigideas & MEAN24 & 2 & spaced $-$ early & -2.01 [-3.32, -0.75] \\
+bigideas & MEAN24 & 2 & spaced $-$ late & -0.08 [-1.21, 0.87] \\
+bigideas & MEAN24 & 1 & late $-$ early & -2.25 [-4.51, 0.19] \\
+bigideas & MEAN24 & 2 & late $-$ early & -1.93 [-3.14, -0.80] \\
+bigideas & SD24 & 2 & spaced $-$ early & -0.31 [-0.86, 0.24] \\
+bigideas & SD24 & 2 & spaced $-$ late & 0.06 [-0.38, 0.43] \\
+bigideas & SD24 & 1 & late $-$ early & -0.19 [-1.31, 1.13] \\
+bigideas & SD24 & 2 & late $-$ early & -0.37 [-1.10, 0.37] \\
+cgmacros & GLU & 1 & mid $-$ early & -0.77 [-10.32, 9.28] \\
+cgmacros & GLU & 1 & mid $-$ late & 3.07 [-5.69, 12.55] \\
+cgmacros & MEAN24 & 1 & mid $-$ early & -5.37 [-8.41, -2.08] \\
+cgmacros & MEAN24 & 1 & mid $-$ late & 2.00 [-0.33, 4.10] \\
+cgmacros & SD24 & 1 & mid $-$ early & -2.54 [-3.90, -1.30] \\
+cgmacros & SD24 & 1 & mid $-$ late & -1.55 [-3.80, 0.63] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Discussion}
+
+The results tell a coherent story, and it is worth stating it in plain
+language. A person's glucose level drifts over days. Because of that drift,
+calibration days close to the prediction period are worth more than
+calibration days far from it. Spreading a fixed number of days over a
+window helps mainly because some of those days end up closer to the test
+period. Spread itself, holding freshness aside, showed no reliable benefit
+in this study. If anything, the freshest days alone were best.
+
+\subsection{Freshness, not spread}
+
+The three comparisons work together like a small experiment inside the
+experiment. H3 shows that freshness alone is powerful: late beats early by
+3 to 7~mg/dL for MEAN24, reliably at every $k$. H1 shows that spaced, which
+is partly fresh and partly spread, sits between early and late in accuracy
+and beats early reliably once. H2 shows that when spread is pitted directly
+against freshness, freshness wins or draws every time. If spread had its
+own value, for example by sampling weekday and weekend routines, H2 is where
+that value would appear. It did not. The most economical explanation is that
+day-to-day variation around a slowly drifting level is mostly noise for this
+estimator, so averaging spread days adds little, while the drift makes old
+days actively misleading.
+
+This also explains why more days are not always better than fresher days.
+For MEAN24, one late day beat three early days and five unweighted days.
+Quantity and freshness are substitutes, and in these data freshness is the
+stronger currency. A programme that can choose between ``more days, earlier''
+and ``fewer days, later'' should, on this evidence, prefer later, at least
+for level targets like fasting and mean glucose.
+
+Why does SD24 not follow the pattern? Glucose variability may be a steadier
+personal trait than glucose level. A person who swings a lot this week tends
+to swing a lot next week, and the exact days used to measure the swinging
+matter less. The half-life choices agree: for SD24 the training data chose
+no recency weighting for almost everyone. It is also possible that SD24,
+being a standard deviation of 24 hours of CGM readings, is itself a noisy
+daily quantity, so schedule differences are drowned in measurement noise.
+Either way, the practical advice differs by target, which is itself a useful
+finding: scheduling matters for level, and shows no reliable effect for
+variability in these data.
+
+\subsection{What this means in practice}
+
+Consider a clinic or a research study that lends CGM sensors. The usual
+protocol is simple: insert the sensor, wear it for the first days, remove
+it, and predict. Our results suggest a cheap improvement. If the prediction
+period is known in advance, place the calibration days as close to it as
+possible. If a person will be monitored in week three, calibrate in late
+week two rather than week one. If calibration must happen early, expect
+accuracy to decay, and consider a short recalibration close to the
+prediction period instead of a longer calibration at the start.
+
+Spacing, by contrast, does not look worth its cost here. Spaced schedules
+need the sensor available over a longer window: worn continuously while only
+some days are used, which wastes sensor life, or removed and reinserted,
+which costs a second insertion and a second sensor. That cost bought no
+reliable advantage over simply using the last days. There may be other
+reasons to spread days, for example covering both weekdays and weekends in a
+longer study, but accuracy of level prediction over the following days is
+not, on this evidence, one of them.
+
+Recency weighting is attractive because it needs no scheduling decision: wear
+the sensor for the whole window and let the mathematics discount old days.
+Our test does not support it as a reliable improvement over the plain
+five-day mean, even though the chosen half-lives were short for level
+targets. Choosing fresh days and discarding stale ones did better. This is
+a reminder that a soft version of a good idea is not always as good as the
+idea itself, especially when the stale data are not just noisy but biased
+by drift.
+
+\subsection{Relation to earlier phases and other work}
+
+Phase~2 established that a shrunk personal level is a strong, simple
+predictor and that error grows with distance from calibration. This paper
+turns that observation into a design rule. It also connects to the wider
+literature in a specific way. Yao \textit{et al.}~\cite{yao2026} calibrate
+on the earliest days and watch accuracy decay over months. Our results
+suggest that some of that decay is the price of early calibration, and that
+placing the same calibration effort closer to the period of interest, or
+repeating a short calibration later, could recover part of it. DirecNet's
+finding that timing can matter more than number~\cite{direcnet2006} points
+the same way, in a very different setting. Dunn
+\textit{et al.}'s remark that proximity to the prediction date matters
+~\cite{dunn2021} is, in our data, not just a remark but the main effect.
+
+We should also say what this study does not show. It does not show that
+spacing is useless in general. Over a window of weeks rather than days,
+spread days might capture weekly routines, medication cycles or other slow
+patterns that a five-day window cannot. It does not show that freshness
+always wins: if the prediction period is long, the freshest calibration will
+itself become stale, and a spread or repeated schedule may age better. And
+it does not compare schedules for richer models. A model that uses wearable
+features might benefit from spread days because it sees more varied
+conditions. Our estimator uses only the glucose level, by design, so the
+conclusion is about level calibration.
+
+\section{Limitations}
+
+Several limitations were written into the protocol before the results, and
+they still apply. We list them plainly.
+
+First, each person has only about ten days of data, so ``spaced'' means
+spread over five days. This is a short window. A schedule spread over five
+weeks might behave differently, and our study cannot speak to that. Related
+to this, the test period begins right after the calibration window, so late
+days are very fresh by construction. In a deployment where predictions are
+needed for months, no schedule stays fresh, and the comparison would need to
+be redone over a longer horizon.
+
+Second, spaced and late schedules need a longer deployment than early. The
+sensor must be worn longer, or taken off and put back on. We measured
+accuracy only, not cost, comfort or adherence. A schedule that is slightly
+more accurate but much harder to follow may be worse in practice. Our
+finding that late is at least as good as spaced is helpful here, because
+late needs the sensor only at the end of the window, but it still requires
+waiting until then.
+
+Third, the hypothesis came from drift seen in these same datasets in
+Phase~2. This study is therefore not an independent confirmation. The locked
+protocol protects against adjusting the analysis after seeing results, but
+it cannot remove the fact that we asked the question because these data
+suggested it. A fresh cohort, ideally collected with scheduling in mind,
+would be the proper confirmation.
+
+Fourth, CGM values are not laboratory glucose. The targets are derived from
+the same kind of sensor that provides the calibration days, so shared sensor
+behaviour could flatter all schedules equally. We cannot say how the
+schedules would compare for predicting lab-measured fasting glucose.
+
+Fifth, the samples are small: 36 to 42 people tested per target in CGMacros
+and 9 to 14 in BIG IDEAs. Intervals are wide, and several differences that
+look meaningful did not pass the locked decision rule. ``No reliable
+difference'' in this paper means exactly that: our data do not reliably
+separate the schedules. It does not mean the schedules perform the same, and
+a larger study might separate them. The Holm correction and the 1.0~mg/dL
+size condition make our wins conservative; they also make some real effects
+harder to declare.
+
+Finally, the estimator is intentionally simple. Conclusions are about
+calibrating a personal level. Models that use wearable signals, food logs
+or HbA1c might interact with scheduling in ways we did not test.
+
+\section{Conclusion}
+
+With the same number of calibration days, the same estimator and the same
+test days, which days a person wears a CGM does matter, but mostly through
+freshness. Spaced days beat the first days reliably in one of six primary
+tests and tended to help for glucose level targets. The last days of the
+window beat the first days reliably and by large margins for mean glucose,
+and spaced never beat late. Recency weighting gave no reliable improvement,
+and glucose variability showed no reliable schedule effect. For anyone
+designing a short calibration programme, the advice from these data is
+simple: spend limited sensor days close to the period you want to predict,
+and do not pay extra to spread them out for accuracy alone. A larger,
+independent cohort with a longer window is the natural next step to confirm
+and extend this result.
+
 \section*{Acknowledgment}
-This report extends a team project with Ahmed Raza (AI3002). Code, aggregate results and the locked protocol are in the repository (branch \texttt{phase3}).
+
+This work extends a team project by Ahmed Raza and Abdul Samad for AI3002
+Machine Learning. Phase~3, the calibration scheduling study, was carried out
+by Abdul Samad. The authors thank the creators of the CGMacros and BIG
+IDEAs datasets and PhysioNet for making the data openly available. AI
+assistance (Muse, by Meta) was used in building the Phase~3 code, running
+the locked analysis and drafting this report; all design decisions,
+hypotheses and the decision rule were fixed in the written protocol before
+results were computed, and the authors are responsible for the content.
+
+\begin{thebibliography}{99}
+\bibitem{yao2026} C.~Yao \textit{et al.}, ``Adaptive personalization for
+wearable non-invasive continuous glucose sensors,'' \textit{Nature
+Communications}, vol.~17, art.~11211, 2026, doi:10.1038/s41467-026-74531-w.
+\bibitem{dunn2021} J.~Dunn \textit{et al.}, ``Wearable sensors enable
+personalized predictions of clinical laboratory measurements,''
+\textit{Nature Medicine}, vol.~27, pp.~1105--1112, 2021,
+doi:10.1038/s41591-021-01339-0.
+\bibitem{phase1} A.~Raza and A.~Sammad, ``Predicting clinical laboratory
+measurements from wearable vital signs: a Python reproduction,'' AI3002
+Machine Learning, Phase~1 report, Group~74, Nov.~2026.
+\bibitem{bigideas} P.~Cho, J.~Kim, B.~Bent, and J.~Dunn, ``BIG IDEAs Lab
+glycemic variability and wearable device data (version 1.1.2),'' PhysioNet,
+2023, doi:10.13026/zthx-5212.
+\bibitem{bent2021} B.~Bent \textit{et al.}, ``Engineering digital biomarkers
+of interstitial glucose from noninvasive smartwatches,'' \textit{npj Digital
+Medicine}, vol.~4, art.~89, 2021, doi:10.1038/s41746-021-00465-w.
+\bibitem{direcnet2006} DirecNet Study Group, ``Impact of alternative
+reference sample timing and frequency on the accuracy of continuous glucose
+monitoring,'' \textit{Diabetes Technology \& Therapeutics}, vol.~8, no.~3,
+pp.~318--326, 2006, doi:10.1089/dia.2006.8.318.
+\bibitem{acciaroli2017} M.~Acciaroli \textit{et al.}, ``A new approach to
+reduce calibration frequency of continuous glucose monitoring sensors,''
+\textit{Journal of Diabetes Science and Technology}, 2017. Available:
+\url{https://pubmed.ncbi.nlm.nih.gov/28541194/}
+\bibitem{lei2026} Lei \textit{et al.}, ``Two-stage calibration-free
+continuous glucose monitoring,'' \textit{Translational Medicine \&
+Engineering}, vol.~1, no.~2, 2026. Available:
+\url{https://www.lumoscience.com/Journals/TME/articles/tme.2026.v1.i2.002}
+\bibitem{sampling2023} ``Minimum continuous glucose monitoring sampling
+duration,'' \textit{Journal of Diabetes Science and Technology}, 2023,
+doi:10.1177/19322968231200901.
+\bibitem{accede2026} ACCEDE trial report, ``Periodic versus continuous
+continuous glucose monitoring in type 1 diabetes,'' investment-case report,
+South Africa, 2026. Available:
+\url{https://www.finddx.org/wp-content/uploads/2026/05/ACCEDE_v5_20260505.pdf}
+\bibitem{glucocast} GlucoCast technical report (non-peer-reviewed).
+Available: \url{https://www.buzud.com/en/glucocast/technical-report}
+\bibitem{cgmacros} R.~Gutierrez-Osuna, D.~Kerr, B.~Mortazavi, and A.~Das,
+``CGMacros: a scientific dataset for personalized nutrition and diet
+monitoring (version 1.0.0),'' PhysioNet, 2025, doi:10.13026/3z8q-x658.
+\bibitem{physionet} A.~L.~Goldberger \textit{et al.}, ``PhysioBank,
+PhysioToolkit, and PhysioNet: components of a new research resource for
+complex physiologic signals,'' \textit{Circulation}, vol.~101,
+pp.~e215--e220, 2000.
+\bibitem{laird1982} N.~M.~Laird and J.~H.~Ware, ``Random-effects models for
+longitudinal data,'' \textit{Biometrics}, vol.~38, no.~4, pp.~963--974,
+1982.
+\bibitem{efron1973} B.~Efron and C.~Morris, ``Stein's estimation rule and
+its competitors: an empirical Bayes approach,'' \textit{Journal of the
+American Statistical Association}, vol.~68, no.~341, pp.~117--130, 1973.
+\bibitem{holm1979} S.~Holm, ``A simple sequentially rejective multiple test
+procedure,'' \textit{Scandinavian Journal of Statistics}, vol.~6, no.~2,
+pp.~65--70, 1979.
+\end{thebibliography}
+
 \end{document}
