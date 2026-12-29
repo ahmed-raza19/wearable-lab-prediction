@@ -17,6 +17,7 @@ Semester project for **AI3002 Machine Learning**: a Python reproduction and exte
 |---|---|---|---|
 | **Phase 1** | Re-implement the paper's method and compare our results with the published ones | Complete (report dated 19 Nov 2026) | [`phase1/`](phase1/) · report in [Releases](../../releases/tag/v1.0-phase1) |
 | **Phase 2** | Few-day personal calibration: how many days of personal glucose data a wristband model needs, and whether the wristband adds anything on top (IEEE-style paper) | Complete (paper dated 7 Dec 2026) | [`phase2/`](phase2/) · paper in [Releases](../../releases/tag/v2.0.1-phase2), LaTeX source in [`phase2/paper/`](phase2/paper/) |
+| **Phase 3** | Calibration scheduling: does which k calibration days are used (early/spaced/late) matter? | Complete | [`phase3/`](phase3/) |
 
 ## Repository structure
 
@@ -61,6 +62,10 @@ Full details, figures and the claim-by-claim comparison are in the Phase 1 repor
 
 Phase 1 showed that the paper's population model cannot predict glucose for a new person, but a person's own history can. Phase 2 measures how much personal data is needed: a person wears a glucose monitor for the first few days, then only the wristband. It is tested on BIG IDEAs and, as external validation, on CGMacros (45 people, including type 2 diabetes). On CGMacros, five calibration days cut the error of the paper's population model by 43 % (fasting glucose), 60 % (daily mean glucose) and 46 % (daily glucose spread). A simple empirical-Bayes shrunk baseline is as accurate as a mixed-effects random forest. Three CGM days are worth more than one HbA1c test for daily mean glucose and spread, and day-to-day wristband and food-log changes add no reliable information. Details in [`phase2/README.md`](phase2/README.md).
 
+## Phase 3 in brief
+
+Phase 3: calibration scheduling study, by Abdul Samad, extending the team project. With the same k CGM calibration days, same estimator and same test days, it compares early, spaced and late schedules on CGMacros (BIG IDEAs exploratory). Spaced beats early reliably in one of six primary tests; late was as good as or better than spaced for glucose level targets; this is consistent with freshness, not proof of it. In a post-hoc check removing each person's first day, the fasting-glucose spacing gain disappeared (-3.06 to +0.05 mg/dL) and the mean-glucose late-vs-early gain shrank but remained, so first-day effects may explain part of it. Details, limitations and exact commands in [`phase3/README.md`](phase3/README.md).
+
 ## Quick start
 
 ```bash
@@ -79,7 +84,7 @@ The data (about 25 GB of downloads, reduced to about 150 MB on disk) is **not** 
 
 ## License
 
-The code and documentation written for this project are released under the [MIT License](LICENSE). Third-party material keeps its own terms:
+MIT covers code only. Files derived from CGMacros follow CC BY-NC-SA 4.0 and BIG IDEAs follows ODC-By 1.0. The code and documentation written for this project are released under the [MIT License](LICENSE). Third-party material keeps its own terms:
 
 - `phase1/paper_reported/`: source-data files published with Dunn *et al.* (2021), included for comparison only;
 - the datasets (not stored in this repository): the Stanford wearables release, BIG IDEAs (PhysioNet, Open Data Commons Attribution 1.0) and CGMacros (PhysioNet, CC BY-NC-SA 4.0).

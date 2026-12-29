@@ -16,6 +16,7 @@ phase2/data/
 *.log
 !phase1/results/*.log
 !phase2/results/*.log
+!phase3/results/*.log
 *.out
 *.toc
 *.xdv

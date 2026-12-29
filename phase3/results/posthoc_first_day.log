@@ -1,0 +1,19 @@
+post-hoc: test days identical to main analysis (asserted)
+post-hoc: 3843 prediction rows, 15 comparisons
+                  analysis  dataset target  k  first second  n_people  n_test  rmse_first  rmse_second  diff_RMSE    ci_low   ci_high
+post-hoc first-day removed CGMacros    GLU  1   late  early        36     163   16.922812    18.894798  -1.971985 -6.645661  2.902438
+post-hoc first-day removed CGMacros    GLU  2 spaced  early        36     163   16.475081    16.426302   0.048779 -1.728421  1.948519
+post-hoc first-day removed CGMacros    GLU  2 spaced   late        36     163   16.475081    14.673258   1.801823 -0.512067  3.948635
+post-hoc first-day removed CGMacros    GLU  2   late  early        36     163   14.673258    16.426302  -1.753044 -4.591344  1.171339
+post-hoc first-day removed CGMacros    GLU  3   late  early        36     163   13.702376    14.649499  -0.947123 -2.728265  0.931129
+post-hoc first-day removed CGMacros MEAN24  1   late  early        42     193   11.782771    17.666434  -5.883662 -9.748990 -1.825311
+post-hoc first-day removed CGMacros MEAN24  2 spaced  early        42     193   13.074745    14.719856  -1.645111 -3.046243 -0.033965
+post-hoc first-day removed CGMacros MEAN24  2 spaced   late        42     193   13.074745    12.085403   0.989342 -0.743581  2.558432
+post-hoc first-day removed CGMacros MEAN24  2   late  early        42     193   12.085403    14.719856  -2.634453 -5.128931  0.204449
+post-hoc first-day removed CGMacros MEAN24  3   late  early        42     193   11.983681    13.994363  -2.010682 -3.703897 -0.199776
+post-hoc first-day removed CGMacros   SD24  1   late  early        42     193    9.582986     8.447155   1.135830 -1.359734  3.406375
+post-hoc first-day removed CGMacros   SD24  2 spaced  early        42     193    7.864207     7.468058   0.396149 -0.628998  1.393019
+post-hoc first-day removed CGMacros   SD24  2 spaced   late        42     193    7.864207     8.715845  -0.851638 -1.687915 -0.047945
+post-hoc first-day removed CGMacros   SD24  2   late  early        42     193    8.715845     7.468058   1.247787 -0.252996  2.712953
+post-hoc first-day removed CGMacros   SD24  3   late  early        42     193    7.910978     7.806683   0.104295 -0.801122  0.917799
+sha256 7df1f18f517ee832ad5ca3be63978ae9d3281f2a2d80921e6aad492f3f9e6103  posthoc_first_day.csv
